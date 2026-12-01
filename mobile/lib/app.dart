@@ -1,20 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 
-class App extends StatelessWidget {
+class App extends ConsumerWidget {
   const App({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
+  Widget build(BuildContext context, WidgetRef ref) {
+    return MaterialApp.router(
       title: 'YUSAGYM',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.dark,
-      home: Scaffold(
-        body: Center(
-          child: Text('YUSAGYM', style: Theme.of(context).textTheme.displayLarge),
-        ),
-      ),
+      routerConfig: ref.watch(routerProvider),
     );
   }
 }
