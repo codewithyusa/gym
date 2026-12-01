@@ -1,40 +1,39 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../features/auth/presentation/providers/auth_controller.dart';
+import '../../features/auth/presentation/providers/auth_state.dart';
+import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/auth/presentation/screens/register_screen.dart';
+import '../../features/auth/presentation/screens/splash_screen.dart';
+import '../../features/home/presentation/screens/home_screen.dart';
 import 'route_names.dart';
 
-class _Placeholder extends StatelessWidget {
-  const _Placeholder(this.title);
-  final String title;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        body: Center(
-          child: Text(title, style: Theme.of(context).textTheme.headlineLarge),
-        ),
-      );
-}
-
 final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = ValueNotifier<int>(0);
+  ref.listen(authControllerProvider, (_, __) => refresh.value++);
+  ref.onDispose(refresh.dispose);
+
   return GoRouter(
     initialLocation: RouteNames.splash,
+    refreshListenable: refresh,
+    redirect: (context, state) {
+      final status = ref.read(authControllerProvider).status;
+      final loc = state.matchedLocation;
+      final onAuthPage = loc == RouteNames.login || loc == RouteNames.register;
+
+      return switch (status) {
+        AuthStatus.unknown => loc == RouteNames.splash ? null : RouteNames.splash,
+        AuthStatus.unauthenticated => onAuthPage ? null : RouteNames.login,
+        AuthStatus.authenticated =>
+          (onAuthPage || loc == RouteNames.splash) ? RouteNames.home : null,
+      };
+    },
     routes: [
-      GoRoute(
-        path: RouteNames.splash,
-        builder: (_, __) => const _Placeholder('SPLASH'),
-      ),
-      GoRoute(
-        path: RouteNames.login,
-        builder: (_, __) => const _Placeholder('LOGIN'),
-      ),
-      GoRoute(
-        path: RouteNames.register,
-        builder: (_, __) => const _Placeholder('REGISTER'),
-      ),
-      GoRoute(
-        path: RouteNames.home,
-        builder: (_, __) => const _Placeholder('HOME'),
-      ),
+      GoRoute(path: RouteNames.splash, builder: (_, __) => const SplashScreen()),
+      GoRoute(path: RouteNames.login, builder: (_, __) => const LoginScreen()),
+      GoRoute(path: RouteNames.register, builder: (_, __) => const RegisterScreen()),
+      GoRoute(path: RouteNames.home, builder: (_, __) => const HomeScreen()),
     ],
   );
 });
