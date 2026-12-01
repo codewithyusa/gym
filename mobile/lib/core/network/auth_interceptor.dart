@@ -18,7 +18,8 @@ class AuthInterceptor extends Interceptor {
 
   @override
   Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
-    final isAuthCall = err.requestOptions.path.startsWith('/auth/');
+    const skip = ['/auth/login', '/auth/register', '/auth/refresh'];
+    final isAuthCall = skip.contains(err.requestOptions.path); 
     if (err.response?.statusCode != 401 || isAuthCall) {
       return handler.next(err);
     }
