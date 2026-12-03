@@ -396,6 +396,7 @@ class _DayCell extends StatelessWidget {
             style: const TextStyle(color: Colors.white38, fontSize: 11)),
         const SizedBox(height: 8),
         Container(
+          width: double.infinity,
           height: 54,
           margin: const EdgeInsets.symmetric(horizontal: 3),
           decoration: BoxDecoration(
