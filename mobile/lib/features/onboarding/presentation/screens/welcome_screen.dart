@@ -13,7 +13,7 @@ class _Slide {
 
 const _slides = [
   _Slide(
-    'assets/images/hero.jpg',
+    'assets/images/onb1.jpg',
     'Train with purpose',
     'Structured workout plans built for your level, from your first rep to your personal best.',
   ),
