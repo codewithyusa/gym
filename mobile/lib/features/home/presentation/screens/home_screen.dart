@@ -221,11 +221,15 @@ class _Photo extends StatelessWidget {
     return Image.asset(
       path,
       fit: BoxFit.cover,
-      errorBuilder: (_, __, ___) => Container(
-        color: const Color(0xFF1B1B1E),
-        alignment: Alignment.center,
-        child: const Icon(Icons.fitness_center, color: Colors.white12, size: 40),
-      ),
+      errorBuilder: (_, error, __) {
+        debugPrint('IMAGE ERROR $path: $error');
+        return Container(
+          color: const Color(0xFF1B1B1E),
+          alignment: Alignment.center,
+          child: const Icon(Icons.fitness_center,
+              color: Colors.white12, size: 40),
+        );
+      },
     );
   }
 }
