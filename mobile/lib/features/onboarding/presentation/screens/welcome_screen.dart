@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/router/route_names.dart';
+import '../providers/onboarding_provider.dart';
 
 const _orange = Color(0xFFFF6A00);
 const _dark = Color(0xFF151515);
@@ -19,14 +21,14 @@ const _slides = [
   _Slide('assets/images/onb3.jpg', 'STAY\nCONSISTENT', 'Small steps. Big results.'),
 ];
 
-class WelcomeScreen extends StatefulWidget {
+class WelcomeScreen extends ConsumerStatefulWidget {
   const WelcomeScreen({super.key});
 
   @override
-  State<WelcomeScreen> createState() => _WelcomeScreenState();
+  ConsumerState<WelcomeScreen> createState() => _WelcomeScreenState();
 }
 
-class _WelcomeScreenState extends State<WelcomeScreen> {
+class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   final _page = PageController();
   int _index = 0;
 
@@ -42,6 +44,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('seenOnboarding', true);
     if (!mounted) return;
+    ref.read(seenOnboardingProvider.notifier).state = true;
     context.go(RouteNames.register);
   }
 
@@ -49,7 +52,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     if (_isLast) {
       _finish();
     } else {
-      _page.nextPage(duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+      _page.nextPage(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOut,
+      );
     }
   }
 
@@ -101,7 +107,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       backgroundColor: _orange,
                       foregroundColor: Colors.black,
                       padding: const EdgeInsets.symmetric(horizontal: 32),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
                     child: Text(
                       _isLast ? 'GET STARTED' : 'NEXT',
