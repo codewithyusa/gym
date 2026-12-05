@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../auth/presentation/providers/auth_controller.dart';
+import '../../../workouts/presentation/screens/exercise_library_screen.dart';
 
 const _orange = Color(0xFFFF6A00);
 const _bg = Color(0xFF0B0B0C);
@@ -41,7 +42,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final name = ref.watch(authControllerProvider).user?.name ?? '';
     final tabs = [
       _HomeTab(name: name),
-      const _SoonTab('Workouts'),
+      const ExerciseLibraryScreen(),
       const _SoonTab('Progress'),
       _ProfileTab(
         name: name,
