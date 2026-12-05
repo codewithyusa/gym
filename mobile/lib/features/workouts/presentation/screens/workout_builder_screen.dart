@@ -4,8 +4,10 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../domain/entities/exercise.dart';
 import '../../domain/entities/workout.dart';
+import '../providers/active_workout_controller.dart';
 import '../providers/exercise_list_controller.dart';
 import '../providers/workout_builder_controller.dart';
+import 'active_workout_screen.dart';
 
 const _orange = Color(0xFFFF6A00);
 const _dark = Color(0xFF151515);
@@ -75,10 +77,10 @@ class WorkoutBuilderScreen extends ConsumerWidget {
               onPressed: state.canStart
                   ? () {
                       final w = controller.toWorkout();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                              '"${w.name}" ready: ${w.exercises.length} exercises'),
+                      ref.read(activeWorkoutProvider.notifier).start(w);
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const ActiveWorkoutScreen(),
                         ),
                       );
                     }
