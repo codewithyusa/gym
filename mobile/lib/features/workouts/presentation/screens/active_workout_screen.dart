@@ -4,11 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../domain/entities/workout_record.dart';
 import '../providers/active_workout_controller.dart';
+import '../providers/history_controller.dart';
 import '../providers/rest_timer_controller.dart';
 import '../providers/workout_builder_controller.dart';
 import '../widgets/rest_timer.dart';
 import '../widgets/set_row.dart';
+import 'workout_summary_screen.dart';
 
 const _orange = Color(0xFFFF6A00);
 const _dark = Color(0xFF151515);
@@ -138,20 +141,54 @@ class ActiveWorkoutScreen extends ConsumerWidget {
     );
   }
 
-  void _finish(BuildContext context, WidgetRef ref, ActiveWorkoutState s) {
+  Future<void> _finish(
+    BuildContext context,
+    WidgetRef ref,
+    ActiveWorkoutState s,
+  ) async {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
-    final done = s.doneSets;
-    final total = s.totalSets;
 
-    ref.read(restTimerProvider.notifier).skip();
-    ref.read(activeWorkoutProvider.notifier).clear();
-    ref.read(workoutBuilderProvider.notifier).reset();
+    if (s.doneSets == 0) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Complete at least one set first')),
+      );
+      return;
+    }
 
-    navigator.popUntil((r) => r.isFirst);
-    messenger.showSnackBar(
-      SnackBar(content: Text('Workout finished: $done/$total sets done')),
+    // Read everything from ref before any await.
+    final history = ref.read(historyProvider.notifier);
+    final active = ref.read(activeWorkoutProvider.notifier);
+    final builder = ref.read(workoutBuilderProvider.notifier);
+    final rest = ref.read(restTimerProvider.notifier);
+
+    final record = WorkoutRecord(
+      id: s.workout.id,
+      name: s.workout.name,
+      date: s.startedAt,
+      durationSeconds: DateTime.now().difference(s.startedAt).inSeconds,
+      exercises: [
+        for (var i = 0; i < s.workout.exercises.length; i++)
+          RecordExercise(
+            name: s.workout.exercises[i].exercise.name,
+            sets: [
+              for (final l in s.logs[i])
+                RecordSet(reps: l.reps, weightKg: l.weightKg, done: l.done),
+            ],
+          ),
+      ],
     );
+
+    rest.skip();
+    builder.reset();
+    await history.add(record);
+
+    navigator.pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => WorkoutSummaryScreen(record: record, fromFinish: true),
+      ),
+    );
+    active.clear();
   }
 
   Future<void> _confirmDiscard(BuildContext context, WidgetRef ref) async {

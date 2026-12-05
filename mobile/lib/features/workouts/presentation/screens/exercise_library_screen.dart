@@ -7,6 +7,7 @@ import '../widgets/exercise_tile.dart';
 import '../widgets/muscle_filter_chips.dart';
 import 'exercise_detail_screen.dart';
 import 'workout_builder_screen.dart';
+import 'workout_history_screen.dart';
 
 const _orange = Color(0xFFFF6A00);
 const _dark = Color(0xFF151515);
@@ -34,6 +35,15 @@ class ExerciseLibraryScreen extends ConsumerWidget {
                       style: GoogleFonts.bebasNeue(
                           fontSize: 40, color: Colors.white),
                     ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const WorkoutHistoryScreen(),
+                      ),
+                    ),
+                    icon: const Icon(Icons.history, color: Colors.white70),
+                    tooltip: 'History',
                   ),
                   IconButton.filled(
                     onPressed: () => Navigator.of(context).push(
