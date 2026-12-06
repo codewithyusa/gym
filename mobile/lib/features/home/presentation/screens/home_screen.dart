@@ -62,7 +62,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final name = ref.watch(authControllerProvider).user?.name ?? '';
     final tabs = [
-      _HomeTab(name: name),
+      _HomeTab(name: name, onStart: () => setState(() => _tab = 1)),
       const ExerciseLibraryScreen(),
       const ProgressScreen(),
       _ProfileTab(
@@ -143,8 +143,9 @@ class _BottomNav extends StatelessWidget {
 // ───────── Home tab ─────────
 
 class _HomeTab extends StatelessWidget {
-  const _HomeTab({required this.name});
+  const _HomeTab({required this.name, required this.onStart});
   final String name;
+  final VoidCallback onStart;
 
   @override
   Widget build(BuildContext context) {
@@ -189,7 +190,7 @@ class _HomeTab extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 22),
-        const _HeroCard(),
+        _HeroCard(onStart: onStart),
         const SizedBox(height: 22),
         const _WeekStrip(),
         const SizedBox(height: 22),
@@ -288,7 +289,8 @@ class _SectionHeader extends StatelessWidget {
 }
 
 class _HeroCard extends StatelessWidget {
-  const _HeroCard();
+  const _HeroCard({required this.onStart});
+  final VoidCallback onStart;
 
   @override
   Widget build(BuildContext context) {
@@ -341,7 +343,7 @@ class _HeroCard extends StatelessWidget {
                         color: _orange,
                         shape: const StadiumBorder(),
                         child: InkWell(
-                          onTap: () {},
+                          onTap: onStart,
                           customBorder: const StadiumBorder(),
                           child: const Padding(
                             padding: EdgeInsets.symmetric(
