@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../auth/presentation/providers/auth_controller.dart';
 import '../../../progress/presentation/screens/progress_screen.dart';
+import '../../../workouts/domain/entities/workout_record.dart';
+import '../../../workouts/presentation/providers/history_controller.dart';
 import '../../../workouts/presentation/screens/exercise_library_screen.dart';
 
 const _orange = Color(0xFFFF6A00);
@@ -28,6 +30,24 @@ String _firstName(String name) =>
 
 String _initial(String name) =>
     name.trim().isEmpty ? 'A' : name.trim()[0].toUpperCase();
+
+bool _sameDay(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;
+
+int _streak(List<WorkoutRecord> records) {
+  final days = records
+      .map((r) => DateTime(r.date.year, r.date.month, r.date.day))
+      .toSet();
+  final now = DateTime.now();
+  var d = DateTime(now.year, now.month, now.day);
+  if (!days.contains(d)) d = DateTime(d.year, d.month, d.day - 1);
+  var n = 0;
+  while (days.contains(d)) {
+    n++;
+    d = DateTime(d.year, d.month, d.day - 1);
+  }
+  return n;
+}
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -359,13 +379,15 @@ class _HeroCard extends StatelessWidget {
 
 // ───────── Week strip ─────────
 
-class _WeekStrip extends StatelessWidget {
+class _WeekStrip extends ConsumerWidget {
   const _WeekStrip();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final records =
+        ref.watch(historyProvider).value ?? const <WorkoutRecord>[];
     final now = DateTime.now();
-    final monday = now.subtract(Duration(days: now.weekday - 1));
+    final monday = DateTime(now.year, now.month, now.day - (now.weekday - 1));
     const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     return Row(
       children: [
@@ -373,9 +395,11 @@ class _WeekStrip extends StatelessWidget {
           Expanded(
             child: _DayCell(
               label: labels[i],
-              date: monday.add(Duration(days: i)).day,
+              date: DateTime(monday.year, monday.month, monday.day + i).day,
               today: i == now.weekday - 1,
-              done: i < now.weekday - 1 && i != 2, // sample data
+              done: records.any((r) => _sameDay(
+                  r.date,
+                  DateTime(monday.year, monday.month, monday.day + i))),
             ),
           ),
       ],
@@ -427,7 +451,9 @@ class _DayCell extends StatelessWidget {
                 height: 5,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: done ? _orange : Colors.transparent,
+                  color: done
+                      ? (today ? Colors.black : _orange)
+                      : Colors.transparent,
                 ),
               ),
             ],
@@ -440,11 +466,28 @@ class _DayCell extends StatelessWidget {
 
 // ───────── Summary ─────────
 
-class _SummaryCard extends StatelessWidget {
+class _SummaryCard extends ConsumerWidget {
   const _SummaryCard();
+  static const _goal = 5; // workouts per week
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final records =
+        ref.watch(historyProvider).value ?? const <WorkoutRecord>[];
+    final now = DateTime.now();
+    final monday = DateTime(now.year, now.month, now.day - (now.weekday - 1));
+    final week = records.where((r) => !r.date.isBefore(monday)).toList();
+    final secs = week.fold(0, (s, r) => s + r.durationSeconds);
+    final vol = week.fold(0.0, (s, r) => s + r.volumeKg);
+    final timeText = secs >= 3600
+        ? '${secs ~/ 3600}h ${((secs % 3600) ~/ 60).toString().padLeft(2, '0')}m'
+        : '${secs ~/ 60}m';
+    final volText = vol >= 1000
+        ? '${(vol / 1000).toStringAsFixed(1)}k kg'
+        : '${vol.round()} kg';
+    final streak = _streak(records);
+    final progress = (week.length / _goal).clamp(0.0, 1.0).toDouble();
+
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: _cardDeco(),
@@ -456,21 +499,21 @@ class _SummaryCard extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                const SizedBox.expand(
-                  child: CustomPaint(painter: _RingPainter(0.8)),
+                SizedBox.expand(
+                  child: CustomPaint(painter: _RingPainter(progress)),
                 ),
-                const Column(
+                Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      '4/5',
-                      style: TextStyle(
+                      '${week.length}/$_goal',
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    Text('workouts',
+                    const Text('workouts',
                         style: TextStyle(color: Colors.white38, fontSize: 11)),
                   ],
                 ),
@@ -478,14 +521,14 @@ class _SummaryCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 20),
-          const Expanded(
+          Expanded(
             child: Column(
               children: [
-                _StatRow('Active time', '3h 00m'),
-                _Divider(),
-                _StatRow('Calories', '1,620 kcal'),
-                _Divider(),
-                _StatRow('Streak', '12 days'),
+                _StatRow('Active time', timeText),
+                const _Divider(),
+                _StatRow('Volume', volText),
+                const _Divider(),
+                _StatRow('Streak', '$streak ${streak == 1 ? 'day' : 'days'}'),
               ],
             ),
           ),
