@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../domain/entities/set_log.dart';
@@ -102,6 +103,11 @@ class _Field extends StatelessWidget {
       onChanged: onChanged,
       textAlign: TextAlign.center,
       keyboardType: TextInputType.numberWithOptions(decimal: decimal),
+      inputFormatters: [
+        FilteringTextInputFormatter.allow(
+          RegExp(decimal ? r'[0-9.]' : r'[0-9]'),
+        ),
+      ],
       style: const TextStyle(
           color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600),
       decoration: InputDecoration(
