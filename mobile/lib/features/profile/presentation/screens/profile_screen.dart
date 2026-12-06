@@ -1,0 +1,203 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../auth/presentation/providers/auth_controller.dart';
+import '../../../workouts/domain/entities/workout_record.dart';
+import '../../../workouts/presentation/providers/history_controller.dart';
+
+const _orange = Color(0xFFFF6A00);
+const _surface = Color(0xFF141416);
+const _line = Color(0xFF232326);
+
+int _streak(List<WorkoutRecord> records) {
+  final days = records
+      .map((r) => DateTime(r.date.year, r.date.month, r.date.day))
+      .toSet();
+  final now = DateTime.now();
+  var d = DateTime(now.year, now.month, now.day);
+  if (!days.contains(d)) d = DateTime(d.year, d.month, d.day - 1);
+  var n = 0;
+  while (days.contains(d)) {
+    n++;
+    d = DateTime(d.year, d.month, d.day - 1);
+  }
+  return n;
+}
+
+class ProfileScreen extends ConsumerWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final rawName = ref.watch(authControllerProvider).user?.name ?? '';
+    final name = rawName.trim().isEmpty ? 'Athlete' : rawName.trim();
+    final records =
+        ref.watch(historyProvider).value ?? const <WorkoutRecord>[];
+    final vol = records.fold(0.0, (s, r) => s + r.volumeKg);
+    final volText = vol >= 1000
+        ? '${(vol / 1000).toStringAsFixed(1)}k'
+        : vol.round().toString();
+
+    void soon() => ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Coming soon')),
+        );
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
+      children: [
+        Center(
+          child: Container(
+            width: 88,
+            height: 88,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: const Color(0xFF1C1C1F),
+              border: Border.all(color: _orange, width: 2),
+            ),
+            child: Text(
+              name[0].toUpperCase(),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 34,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Center(
+          child: Text(
+            name,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        const SizedBox(height: 22),
+        Row(
+          children: [
+            _Stat('${records.length}', 'Workouts'),
+            const SizedBox(width: 10),
+            _Stat(volText, 'Kg lifted'),
+            const SizedBox(width: 10),
+            _Stat('${_streak(records)}', 'Day streak'),
+          ],
+        ),
+        const SizedBox(height: 24),
+        _MenuRow(Icons.person_outline_rounded, 'Edit profile', soon),
+        _MenuRow(Icons.straighten_rounded, 'Units (kg)', soon),
+        _MenuRow(Icons.notifications_none_rounded, 'Notifications', soon),
+        _MenuRow(
+          Icons.info_outline_rounded,
+          'About',
+          () => showAboutDialog(
+            context: context,
+            applicationName: 'YUSAGYM',
+            applicationVersion: '1.0.0',
+          ),
+        ),
+        _MenuRow(
+          Icons.logout_rounded,
+          'Log out',
+          () => _confirmLogout(context, ref),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF151515),
+        title: const Text('Log out?', style: TextStyle(color: Colors.white)),
+        content: const Text('You can log back in anytime.',
+            style: TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Log out', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) {
+      await ref.read(authControllerProvider.notifier).logout();
+    }
+  }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat(this.value, this.label);
+  final String value, label;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          decoration: BoxDecoration(
+            color: _surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: _line),
+          ),
+          child: Column(
+            children: [
+              Text(value,
+                  style: const TextStyle(
+                      color: _orange,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800)),
+              const SizedBox(height: 2),
+              Text(label,
+                  style: const TextStyle(color: Colors.white38, fontSize: 12)),
+            ],
+          ),
+        ),
+      );
+}
+
+class _MenuRow extends StatelessWidget {
+  const _MenuRow(this.icon, this.label, this.onTap);
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Material(
+          color: _surface,
+          borderRadius: BorderRadius.circular(16),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(16),
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: _line),
+              ),
+              child: Row(
+                children: [
+                  Icon(icon, color: Colors.white70, size: 20),
+                  const SizedBox(width: 12),
+                  Text(label,
+                      style: const TextStyle(
+                          color: Colors.white, fontWeight: FontWeight.w600)),
+                  const Spacer(),
+                  const Icon(Icons.chevron_right_rounded,
+                      color: Colors.white38),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+}
