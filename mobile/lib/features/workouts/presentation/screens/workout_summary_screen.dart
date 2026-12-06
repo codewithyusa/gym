@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../settings/presentation/providers/weight_unit_provider.dart';
 import '../../domain/entities/workout_record.dart';
 
 const _orange = Color(0xFFFF6A00);
 const _dark = Color(0xFF151515);
 
-class WorkoutSummaryScreen extends StatelessWidget {
+class WorkoutSummaryScreen extends ConsumerWidget {
   final WorkoutRecord record;
   final bool fromFinish;
 
@@ -24,10 +26,9 @@ class WorkoutSummaryScreen extends StatelessWidget {
     }
   }
 
-  String _kg(double v) => v % 1 == 0 ? v.toInt().toString() : v.toString();
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final unit = ref.watch(weightUnitProvider);
     return PopScope(
       canPop: !fromFinish,
       onPopInvokedWithResult: (didPop, _) {
@@ -63,7 +64,7 @@ class WorkoutSummaryScreen extends StatelessWidget {
                     label: 'SETS',
                     value: '${record.doneSets}/${record.totalSets}'),
                 const SizedBox(width: 10),
-                _Stat(label: 'VOLUME', value: record.volumeLabel),
+                _Stat(label: 'VOLUME', value: unit.formatVolume(record.volumeKg)),
               ],
             ),
             const SizedBox(height: 24),
@@ -100,7 +101,7 @@ class WorkoutSummaryScreen extends StatelessWidget {
                                         fontSize: 20, color: _orange)),
                               ),
                               Text(
-                                '${_kg(ex.sets[i].weightKg)} kg  ×  ${ex.sets[i].reps}',
+                                '${unit.format(ex.sets[i].weightKg)}  ×  ${ex.sets[i].reps}',
                                 style: const TextStyle(
                                     color: Colors.white70, fontSize: 15),
                               ),

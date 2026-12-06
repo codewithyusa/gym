@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../settings/presentation/providers/weight_unit_provider.dart';
 import '../providers/history_controller.dart';
 import 'workout_summary_screen.dart';
 
@@ -14,6 +15,7 @@ class WorkoutHistoryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final history = ref.watch(historyProvider);
+    final unit = ref.watch(weightUnitProvider);
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -75,7 +77,7 @@ class WorkoutHistoryScreen extends ConsumerWidget {
                                     color: Colors.white38, fontSize: 12)),
                             const SizedBox(height: 8),
                             Text(
-                              '$sets  •  ${r.volumeLabel}  •  ${r.durationLabel}',
+                              '$sets  •  ${unit.formatVolume(r.volumeKg)}  •  ${r.durationLabel}',
                               style: const TextStyle(
                                   color: _orange, fontSize: 13),
                             ),
