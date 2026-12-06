@@ -40,6 +40,14 @@ extension WeightUnitX on WeightUnit {
   /// shown unit -> kg (to store).
   double toKg(double value) => this == WeightUnit.kg ? value : value / _lbPerKg;
 
+  /// e.g. "1,650 kg" (whole number, thousands separated).
+  String formatVolume(double kg) {
+    final n = fromKg(kg).round().toString();
+    final grouped =
+        n.replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
+    return '$grouped $label';
+  }
+
   /// e.g. "55 kg" or "121.3 lb".
   String format(double kg) {
     final v = fromKg(kg);
