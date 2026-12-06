@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../domain/entities/exercise.dart';
 import '../../domain/entities/workout_record.dart';
+import '../../../settings/presentation/providers/weight_unit_provider.dart';
 import '../providers/history_controller.dart';
 
 const _orange = Color(0xFFFF6A00);
@@ -57,6 +58,7 @@ class ExerciseDetailScreen extends ConsumerWidget {
     final records =
         ref.watch(historyProvider).value ?? const <WorkoutRecord>[];
     final sessions = _sessionsFor(exercise.name, records);
+    final unit = ref.watch(weightUnitProvider);
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -89,7 +91,7 @@ class ExerciseDetailScreen extends ConsumerWidget {
           const SizedBox(height: 28),
           _sectionTitle('YOUR PROGRESS'),
           const SizedBox(height: 12),
-          _ProgressCard(sessions: sessions),
+          _ProgressCard(sessions: sessions, unit: unit),
           const SizedBox(height: 28),
           _sectionTitle('HOW TO DO IT'),
           const SizedBox(height: 12),
@@ -139,7 +141,8 @@ class ExerciseDetailScreen extends ConsumerWidget {
 
 class _ProgressCard extends StatelessWidget {
   final List<_Session> sessions;
-  const _ProgressCard({required this.sessions});
+  final WeightUnit unit;
+  const _ProgressCard({required this.sessions, required this.unit});
 
   @override
   Widget build(BuildContext context) {
@@ -175,10 +178,10 @@ class _ProgressCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              _Mini('${_kg(best)} kg', 'Best'),
-              _Mini('${_kg(last)} kg', 'Last'),
+              _Mini('${_kg(unit.fromKg(best))} ${unit.label}', 'Best'),
+              _Mini('${_kg(unit.fromKg(last))} ${unit.label}', 'Last'),
               _Mini(
-                '${change >= 0 ? '+' : ''}${_kg(change)} kg',
+                '${change >= 0 ? '+' : ''}${_kg(unit.fromKg(change))} ${unit.label}',
                 'Change',
               ),
               _Mini('${sessions.length}', 'Sessions'),

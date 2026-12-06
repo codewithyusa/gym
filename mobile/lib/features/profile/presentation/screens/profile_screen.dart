@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../auth/presentation/providers/auth_controller.dart';
 import '../../../workouts/domain/entities/workout_record.dart';
 import '../../../workouts/presentation/providers/history_controller.dart';
+import '../../../settings/presentation/providers/weight_unit_provider.dart';
+import '../../../settings/presentation/screens/units_screen.dart';
 import 'edit_profile_screen.dart';
 
 const _orange = Color(0xFFFF6A00);
@@ -56,6 +58,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     _loadSavedName();
   }
 
+  void _openUnits() => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const UnitsScreen()),
+      );
+
   void _soon() => ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Coming soon')),
       );
@@ -92,7 +98,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final name = _savedName ?? (authName.isEmpty ? 'Athlete' : authName);
     final records =
         ref.watch(historyProvider).value ?? const <WorkoutRecord>[];
-    final vol = records.fold(0.0, (s, r) => s + r.volumeKg);
+    final unit = ref.watch(weightUnitProvider);
+    final vol = unit.fromKg(records.fold(0.0, (s, r) => s + r.volumeKg));
     final volText = vol >= 1000
         ? '${(vol / 1000).toStringAsFixed(1)}k'
         : vol.round().toString();
@@ -136,14 +143,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           children: [
             _Stat('${records.length}', 'Workouts'),
             const SizedBox(width: 10),
-            _Stat(volText, 'Kg lifted'),
+            _Stat(volText, '${unit == WeightUnit.kg ? 'Kg' : 'Lb'} lifted'),
             const SizedBox(width: 10),
             _Stat('${_streak(records)}', 'Day streak'),
           ],
         ),
         const SizedBox(height: 24),
         _MenuRow(Icons.person_outline_rounded, 'Edit profile', _openEditProfile),
-        _MenuRow(Icons.straighten_rounded, 'Units (kg)', _soon),
+        _MenuRow(
+            Icons.straighten_rounded, 'Units (${unit.label})', _openUnits),
         _MenuRow(Icons.notifications_none_rounded, 'Notifications', _soon),
         _MenuRow(
           Icons.info_outline_rounded,
