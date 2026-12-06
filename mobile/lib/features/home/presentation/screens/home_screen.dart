@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../auth/presentation/providers/auth_controller.dart';
+import '../../../profile/presentation/screens/profile_screen.dart';
 import '../../../progress/presentation/screens/progress_screen.dart';
 import '../../../workouts/domain/entities/workout_record.dart';
 import '../../../workouts/presentation/providers/history_controller.dart';
@@ -65,10 +66,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       _HomeTab(name: name, onStart: () => setState(() => _tab = 1)),
       const ExerciseLibraryScreen(),
       const ProgressScreen(),
-      _ProfileTab(
-        name: name,
-        onLogout: () => ref.read(authControllerProvider.notifier).logout(),
-      ),
+      const ProfileScreen(),
     ];
     return Scaffold(
       backgroundColor: _bg,
@@ -673,63 +671,6 @@ class _ProgramCard extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-// ───────── Profile tab ─────────
-
-class _ProfileTab extends StatelessWidget {
-  const _ProfileTab({required this.name, required this.onLogout});
-  final String name;
-  final VoidCallback onLogout;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        children: [
-          const SizedBox(height: 24),
-          _Avatar(letter: _initial(name), size: 88),
-          const SizedBox(height: 14),
-          Text(
-            name,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 28),
-          Material(
-            color: _surface,
-            borderRadius: BorderRadius.circular(16),
-            child: InkWell(
-              onTap: onLogout,
-              borderRadius: BorderRadius.circular(16),
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: _line),
-                ),
-                child: const Row(
-                  children: [
-                    Icon(Icons.logout_rounded, color: Colors.white70, size: 20),
-                    SizedBox(width: 12),
-                    Text('Log out',
-                        style: TextStyle(
-                            color: Colors.white, fontWeight: FontWeight.w600)),
-                    Spacer(),
-                    Icon(Icons.chevron_right_rounded, color: Colors.white38),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
