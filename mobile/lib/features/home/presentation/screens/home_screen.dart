@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../auth/presentation/providers/auth_controller.dart';
+import '../../../progress/presentation/screens/progress_screen.dart';
 import '../../../workouts/presentation/screens/exercise_library_screen.dart';
 
 const _orange = Color(0xFFFF6A00);
@@ -43,7 +44,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final tabs = [
       _HomeTab(name: name),
       const ExerciseLibraryScreen(),
-      const _SoonTab('Progress'),
+      const ProgressScreen(),
       _ProfileTab(
         name: name,
         onLogout: () => ref.read(authControllerProvider.notifier).logout(),
@@ -632,34 +633,7 @@ class _ProgramCard extends StatelessWidget {
   }
 }
 
-// ───────── Other tabs ─────────
-
-class _SoonTab extends StatelessWidget {
-  const _SoonTab(this.title);
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 6),
-          const Text('Coming soon',
-              style: TextStyle(color: Colors.white38, fontSize: 14)),
-        ],
-      ),
-    );
-  }
-}
+// ───────── Profile tab ─────────
 
 class _ProfileTab extends StatelessWidget {
   const _ProfileTab({required this.name, required this.onLogout});
