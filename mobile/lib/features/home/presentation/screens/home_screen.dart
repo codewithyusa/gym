@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../auth/presentation/providers/auth_controller.dart';
 import '../../../profile/presentation/screens/profile_screen.dart';
 import '../../../progress/presentation/screens/progress_screen.dart';
+import '../../../settings/presentation/providers/weight_unit_provider.dart';
 import '../../../workouts/domain/entities/workout_record.dart';
 import '../../../workouts/presentation/providers/history_controller.dart';
 import '../../../workouts/data/datasources/preset_workouts.dart';
@@ -491,13 +492,14 @@ class _SummaryCard extends ConsumerWidget {
     final monday = DateTime(now.year, now.month, now.day - (now.weekday - 1));
     final week = records.where((r) => !r.date.isBefore(monday)).toList();
     final secs = week.fold(0, (s, r) => s + r.durationSeconds);
-    final vol = week.fold(0.0, (s, r) => s + r.volumeKg);
+    final unit = ref.watch(weightUnitProvider);
+    final vol = unit.fromKg(week.fold(0.0, (s, r) => s + r.volumeKg));
     final timeText = secs >= 3600
         ? '${secs ~/ 3600}h ${((secs % 3600) ~/ 60).toString().padLeft(2, '0')}m'
         : '${secs ~/ 60}m';
     final volText = vol >= 1000
-        ? '${(vol / 1000).toStringAsFixed(1)}k kg'
-        : '${vol.round()} kg';
+        ? '${(vol / 1000).toStringAsFixed(1)}k ${unit.label}'
+        : '${vol.round()} ${unit.label}';
     final streak = _streak(records);
     final progress = (week.length / _goal).clamp(0.0, 1.0).toDouble();
 
