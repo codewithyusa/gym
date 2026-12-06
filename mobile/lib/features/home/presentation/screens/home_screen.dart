@@ -6,6 +6,9 @@ import '../../../profile/presentation/screens/profile_screen.dart';
 import '../../../progress/presentation/screens/progress_screen.dart';
 import '../../../workouts/domain/entities/workout_record.dart';
 import '../../../workouts/presentation/providers/history_controller.dart';
+import '../../../workouts/data/datasources/preset_workouts.dart';
+import '../../../workouts/presentation/providers/active_workout_controller.dart';
+import '../../../workouts/presentation/screens/active_workout_screen.dart';
 import '../../../workouts/presentation/screens/exercise_library_screen.dart';
 
 const _orange = Color(0xFFFF6A00);
@@ -59,11 +62,18 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   int _tab = 0;
 
+  void _startPreset(PresetWorkout p) {
+    ref.read(activeWorkoutProvider.notifier).start(p.build());
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const ActiveWorkoutScreen()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final name = ref.watch(authControllerProvider).user?.name ?? '';
     final tabs = [
-      _HomeTab(name: name, onStart: () => setState(() => _tab = 1)),
+      _HomeTab(name: name, onStart: _startPreset),
       const ExerciseLibraryScreen(),
       const ProgressScreen(),
       const ProfileScreen(),
@@ -143,7 +153,7 @@ class _BottomNav extends StatelessWidget {
 class _HomeTab extends StatelessWidget {
   const _HomeTab({required this.name, required this.onStart});
   final String name;
-  final VoidCallback onStart;
+  final ValueChanged<PresetWorkout> onStart;
 
   @override
   Widget build(BuildContext context) {
@@ -188,7 +198,9 @@ class _HomeTab extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 22),
-        _HeroCard(onStart: onStart),
+        _HeroCard(preset: todayPreset(), onStart: onStart),
+        const SizedBox(height: 14),
+        _QuickStart(onStart: onStart),
         const SizedBox(height: 22),
         const _WeekStrip(),
         const SizedBox(height: 22),
@@ -287,8 +299,9 @@ class _SectionHeader extends StatelessWidget {
 }
 
 class _HeroCard extends StatelessWidget {
-  const _HeroCard({required this.onStart});
-  final VoidCallback onStart;
+  const _HeroCard({required this.preset, required this.onStart});
+  final PresetWorkout preset;
+  final ValueChanged<PresetWorkout> onStart;
 
   @override
   Widget build(BuildContext context) {
@@ -315,13 +328,13 @@ class _HeroCard extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.end,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Today · Push day',
+                  Text(
+                    'Today · ${preset.title}',
                     style: TextStyle(color: Colors.white70, fontSize: 13),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
-                    'Chest & shoulders',
+                  Text(
+                    preset.focus,
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 26,
@@ -330,8 +343,8 @@ class _HeroCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  const Text(
-                    '45 min · 6 exercises · Intermediate',
+                  Text(
+                    preset.meta,
                     style: TextStyle(color: Colors.white60, fontSize: 13),
                   ),
                   const SizedBox(height: 16),
@@ -341,7 +354,7 @@ class _HeroCard extends StatelessWidget {
                         color: _orange,
                         shape: const StadiumBorder(),
                         child: InkWell(
-                          onTap: onStart,
+                          onTap: () => onStart(preset),
                           customBorder: const StadiumBorder(),
                           child: const Padding(
                             padding: EdgeInsets.symmetric(
@@ -672,6 +685,58 @@ class _ProgramCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+// ───────── Quick start ─────────
+
+class _QuickStart extends StatelessWidget {
+  const _QuickStart({required this.onStart});
+  final ValueChanged<PresetWorkout> onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        for (var i = 0; i < presetWorkouts.length; i++) ...[
+          if (i > 0) const SizedBox(width: 10),
+          Expanded(
+            child: Material(
+              color: _surface,
+              borderRadius: BorderRadius.circular(16),
+              child: InkWell(
+                onTap: () => onStart(presetWorkouts[i]),
+                borderRadius: BorderRadius.circular(16),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: _line),
+                  ),
+                  child: Column(
+                    children: [
+                      Text(
+                        presetWorkouts[i].short,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        '${presetWorkouts[i].plan.length} exercises',
+                        style: const TextStyle(
+                            color: Colors.white38, fontSize: 11),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }
