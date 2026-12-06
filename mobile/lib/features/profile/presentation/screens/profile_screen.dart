@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../auth/presentation/providers/auth_controller.dart';
 import '../../../workouts/domain/entities/workout_record.dart';
 import '../../../workouts/presentation/providers/history_controller.dart';
+import 'edit_profile_screen.dart';
 
 const _orange = Color(0xFFFF6A00);
 const _surface = Color(0xFF141416);
@@ -24,13 +26,70 @@ int _streak(List<WorkoutRecord> records) {
   return n;
 }
 
-class ProfileScreen extends ConsumerWidget {
+class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final rawName = ref.watch(authControllerProvider).user?.name ?? '';
-    final name = rawName.trim().isEmpty ? 'Athlete' : rawName.trim();
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  String? _savedName;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedName();
+  }
+
+  Future<void> _loadSavedName() async {
+    final p = await SharedPreferences.getInstance();
+    final n = p.getString('profile_name')?.trim();
+    if (!mounted) return;
+    setState(() => _savedName = (n == null || n.isEmpty) ? null : n);
+  }
+
+  Future<void> _openEditProfile() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const EditProfileScreen()),
+    );
+    _loadSavedName();
+  }
+
+  void _soon() => ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Coming soon')),
+      );
+
+  Future<void> _confirmLogout() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF151515),
+        title: const Text('Log out?', style: TextStyle(color: Colors.white)),
+        content: const Text('You can log back in anytime.',
+            style: TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Log out', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) {
+      await ref.read(authControllerProvider.notifier).logout();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final authName =
+        (ref.watch(authControllerProvider).user?.name ?? '').trim();
+    final name = _savedName ?? (authName.isEmpty ? 'Athlete' : authName);
     final records =
         ref.watch(historyProvider).value ?? const <WorkoutRecord>[];
     final vol = records.fold(0.0, (s, r) => s + r.volumeKg);
