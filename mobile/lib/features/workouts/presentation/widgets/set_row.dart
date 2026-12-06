@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../settings/presentation/providers/weight_unit_provider.dart';
 import '../../domain/entities/set_log.dart';
 
 const _orange = Color(0xFFFF6A00);
 
-class SetRow extends StatelessWidget {
+/// The weight field shows the chosen unit (kg or lb); [onWeight] always
+/// receives kg, which is how workouts are stored.
+class SetRow extends ConsumerWidget {
   final int number;
   final SetLog log;
   final ValueChanged<double> onWeight;
@@ -22,14 +26,16 @@ class SetRow extends StatelessWidget {
     required this.onToggle,
   });
 
-  String get _weightText => log.weightKg == 0
-      ? ''
-      : (log.weightKg % 1 == 0
-          ? log.weightKg.toInt().toString()
-          : log.weightKg.toString());
+  String _weightText(WeightUnit unit) {
+    if (log.weightKg == 0) return '';
+    final v = double.parse(unit.fromKg(log.weightKg).toStringAsFixed(1));
+    return v % 1 == 0 ? v.toInt().toString() : v.toString();
+  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final unit = ref.watch(weightUnitProvider);
+
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -46,10 +52,10 @@ class SetRow extends StatelessWidget {
           ),
           Expanded(
             child: _Field(
-              initial: _weightText,
+              initial: _weightText(unit),
               hint: '0',
               decimal: true,
-              onChanged: (v) => onWeight(double.tryParse(v) ?? 0),
+              onChanged: (v) => onWeight(unit.toKg(double.tryParse(v) ?? 0)),
             ),
           ),
           const SizedBox(width: 10),
