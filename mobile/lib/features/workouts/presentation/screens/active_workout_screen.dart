@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../settings/presentation/providers/weight_unit_provider.dart';
 import '../../domain/entities/workout_record.dart';
 import '../providers/active_workout_controller.dart';
 import '../providers/history_controller.dart';
@@ -87,7 +88,7 @@ class ActiveWorkoutScreen extends ConsumerWidget {
                               color: Colors.white38, fontSize: 12),
                         ),
                         const SizedBox(height: 12),
-                        const _HeaderRow(),
+                        _HeaderRow(),
                         const SizedBox(height: 6),
                         for (var i = 0; i < s.logs[ex].length; i++)
                           SetRow(
@@ -221,22 +222,27 @@ class ActiveWorkoutScreen extends ConsumerWidget {
   }
 }
 
-class _HeaderRow extends StatelessWidget {
+class _HeaderRow extends ConsumerWidget {
   const _HeaderRow();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final unit = ref.watch(weightUnitProvider);
     const style = TextStyle(color: Colors.white38, fontSize: 11);
-    return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 12),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Row(
         children: [
-          SizedBox(width: 32, child: Text('SET', style: style)),
-          Expanded(child: Center(child: Text('KG', style: style))),
-          SizedBox(width: 10),
-          Expanded(child: Center(child: Text('REPS', style: style))),
-          SizedBox(width: 10),
-          SizedBox(width: 40),
+          const SizedBox(width: 32, child: Text('SET', style: style)),
+          Expanded(
+            child: Center(
+              child: Text(unit.label.toUpperCase(), style: style),
+            ),
+          ),
+          const SizedBox(width: 10),
+          const Expanded(child: Center(child: Text('REPS', style: style))),
+          const SizedBox(width: 10),
+          const SizedBox(width: 40),
         ],
       ),
     );
