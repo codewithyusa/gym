@@ -97,10 +97,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         ? '${(vol / 1000).toStringAsFixed(1)}k'
         : vol.round().toString();
 
-    void soon() => ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Coming soon')),
-        );
-
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
       children: [
@@ -146,9 +142,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ],
         ),
         const SizedBox(height: 24),
-        _MenuRow(Icons.person_outline_rounded, 'Edit profile', soon),
-        _MenuRow(Icons.straighten_rounded, 'Units (kg)', soon),
-        _MenuRow(Icons.notifications_none_rounded, 'Notifications', soon),
+        _MenuRow(Icons.person_outline_rounded, 'Edit profile', _openEditProfile),
+        _MenuRow(Icons.straighten_rounded, 'Units (kg)', _soon),
+        _MenuRow(Icons.notifications_none_rounded, 'Notifications', _soon),
         _MenuRow(
           Icons.info_outline_rounded,
           'About',
@@ -158,38 +154,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             applicationVersion: '1.0.0',
           ),
         ),
-        _MenuRow(
-          Icons.logout_rounded,
-          'Log out',
-          () => _confirmLogout(context, ref),
-        ),
+        _MenuRow(Icons.logout_rounded, 'Log out', _confirmLogout),
       ],
     );
-  }
-
-  Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF151515),
-        title: const Text('Log out?', style: TextStyle(color: Colors.white)),
-        content: const Text('You can log back in anytime.',
-            style: TextStyle(color: Colors.white70)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Log out', style: TextStyle(color: Colors.red)),
-          ),
-        ],
-      ),
-    );
-    if (ok == true) {
-      await ref.read(authControllerProvider.notifier).logout();
-    }
   }
 }
 
