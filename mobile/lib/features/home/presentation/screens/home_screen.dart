@@ -7,6 +7,7 @@ import '../../../programs/data/programs_data.dart';
 import '../../../programs/presentation/providers/active_program_provider.dart';
 import '../../../programs/presentation/screens/programs_screen.dart';
 import '../../../progress/presentation/screens/progress_screen.dart';
+import '../../../settings/presentation/providers/weekly_goal_provider.dart';
 import '../../../settings/presentation/providers/weight_unit_provider.dart';
 import '../../../workouts/domain/entities/workout_record.dart';
 import '../../../workouts/presentation/providers/history_controller.dart';
@@ -509,7 +510,6 @@ class _DayCell extends StatelessWidget {
 
 class _SummaryCard extends ConsumerWidget {
   const _SummaryCard();
-  static const _goal = 5; // workouts per week
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -528,7 +528,8 @@ class _SummaryCard extends ConsumerWidget {
         ? '${(vol / 1000).toStringAsFixed(1)}k ${unit.label}'
         : '${vol.round()} ${unit.label}';
     final streak = _streak(records);
-    final progress = (week.length / _goal).clamp(0.0, 1.0).toDouble();
+    final goal = ref.watch(weeklyGoalProvider).value ?? 4;
+    final progress = (week.length / goal).clamp(0.0, 1.0).toDouble();
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -548,7 +549,7 @@ class _SummaryCard extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      '${week.length}/$_goal',
+                      '${week.length}/$goal',
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 22,

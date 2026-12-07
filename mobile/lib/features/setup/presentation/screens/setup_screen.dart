@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../programs/data/programs_data.dart';
 import '../../../programs/presentation/providers/active_program_provider.dart';
+import '../../../settings/presentation/providers/weekly_goal_provider.dart';
 
 const _orange = Color(0xFFFF6A00);
 const _surface = Color(0xFF141416);
@@ -94,6 +95,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
     await p.setBool('setup_done', true);
     if (apply) {
       await p.setInt('profile_goal', _days);
+      ref.invalidate(weeklyGoalProvider);
       await ref.read(activeProgramProvider.notifier).set(_programId);
     }
     widget.onDone();

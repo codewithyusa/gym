@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../auth/presentation/providers/auth_controller.dart';
 import '../../../workouts/domain/entities/workout_record.dart';
 import '../../../workouts/presentation/providers/history_controller.dart';
+import '../../../settings/presentation/providers/weekly_goal_provider.dart';
 import '../../../settings/presentation/providers/weight_unit_provider.dart';
 import '../../../settings/presentation/screens/notifications_screen.dart';
 import '../../../settings/presentation/screens/units_screen.dart';
@@ -56,6 +57,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const EditProfileScreen()),
     );
+    ref.invalidate(weeklyGoalProvider);
     _loadSavedName();
   }
 
