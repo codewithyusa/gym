@@ -10,6 +10,7 @@ import '../../../settings/presentation/providers/weight_unit_provider.dart';
 import '../../../membership/presentation/screens/membership_screen.dart';
 import '../../../membership/presentation/screens/qr_scanner_screen.dart';
 import '../../../trainers/presentation/screens/trainers_screen.dart';
+import '../../../classes/presentation/screens/classes_screen.dart';
 import '../../../settings/presentation/screens/notifications_screen.dart';
 import '../../../settings/presentation/screens/units_screen.dart';
 import 'edit_profile_screen.dart';
@@ -78,6 +79,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   void _openTrainers() => Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => const TrainersScreen()),
+      );
+
+  void _openClasses() => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const ClassesScreen()),
       );
 
   void _openNotifications() => Navigator.of(context).push(
@@ -171,6 +176,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         _MenuRow(Icons.card_membership_rounded, 'Membership', _openMembership),
         _MenuRow(Icons.qr_code_scanner_rounded, 'Check-in scanner', _openScanner),
         _MenuRow(Icons.groups_rounded, 'Trainers', _openTrainers),
+        _MenuRow(Icons.event_available_rounded, 'Classes', _openClasses),
         _MenuRow(
             Icons.straighten_rounded, 'Units (${unit.label})', _openUnits),
         _MenuRow(Icons.notifications_none_rounded, 'Notifications',
