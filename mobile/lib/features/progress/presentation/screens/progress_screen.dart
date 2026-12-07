@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../settings/presentation/providers/weight_unit_provider.dart';
 import '../../../workouts/domain/entities/workout_record.dart';
 import '../../../workouts/presentation/providers/history_controller.dart';
 
@@ -34,7 +35,7 @@ class _Empty extends StatelessWidget {
       );
 }
 
-class _Body extends StatelessWidget {
+class _Body extends ConsumerWidget {
   final List<WorkoutRecord> records;
   const _Body({required this.records});
 
@@ -52,12 +53,15 @@ class _Body extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final unit = ref.watch(weightUnitProvider);
+
     final totalVol = records.fold(0.0, (s, r) => s + r.volumeKg);
     final totalSec = records.fold(0, (s, r) => s + r.durationSeconds);
-    final volText = totalVol >= 1000
-        ? '${(totalVol / 1000).toStringAsFixed(1)}k'
-        : totalVol.round().toString();
+    final shownVol = unit.fromKg(totalVol);
+    final volText = shownVol >= 1000
+        ? '${(shownVol / 1000).toStringAsFixed(1)}k'
+        : shownVol.round().toString();
     final timeText = totalSec >= 3600
         ? '${(totalSec / 3600).toStringAsFixed(1)}h'
         : '${totalSec ~/ 60}m';
@@ -103,7 +107,7 @@ class _Body extends StatelessWidget {
         Row(children: [
           _Stat('${records.length}', 'Workouts'),
           const SizedBox(width: 10),
-          _Stat(volText, 'Kg lifted'),
+          _Stat(volText, '${unit.label.toUpperCase()} lifted'),
           const SizedBox(width: 10),
           _Stat(timeText, 'Time'),
         ]),
@@ -169,7 +173,7 @@ class _Body extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(child: Text(p.key)),
                 Text(
-                  '${p.value.$1.toStringAsFixed(p.value.$1 % 1 == 0 ? 0 : 1)} kg × ${p.value.$2}',
+                  '${unit.format(p.value.$1)} × ${p.value.$2}',
                   style: const TextStyle(
                       color: _orange, fontWeight: FontWeight.w700),
                 ),
