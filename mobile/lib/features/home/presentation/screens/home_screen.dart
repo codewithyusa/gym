@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../auth/presentation/providers/auth_controller.dart';
 import '../../../profile/presentation/screens/profile_screen.dart';
+import '../../../programs/data/programs_data.dart';
+import '../../../programs/presentation/providers/active_program_provider.dart';
+import '../../../programs/presentation/screens/programs_screen.dart';
 import '../../../progress/presentation/screens/progress_screen.dart';
 import '../../../settings/presentation/providers/weight_unit_provider.dart';
 import '../../../workouts/domain/entities/workout_record.dart';
@@ -151,13 +154,18 @@ class _BottomNav extends StatelessWidget {
 
 // ───────── Home tab ─────────
 
-class _HomeTab extends StatelessWidget {
+class _HomeTab extends ConsumerWidget {
   const _HomeTab({required this.name, required this.onStart});
   final String name;
   final ValueChanged<PresetWorkout> onStart;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final program = programById(ref.watch(activeProgramProvider));
+    final planned = program?.workoutOn(DateTime.now().weekday);
+    final isRest = program != null && planned == null;
+    final heroPreset = planned ?? todayPreset();
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
       children: [
@@ -199,7 +207,7 @@ class _HomeTab extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 22),
-        _HeroCard(preset: todayPreset(), onStart: onStart),
+        _HeroCard(preset: heroPreset, rest: isRest, onStart: onStart),
         const SizedBox(height: 14),
         _QuickStart(onStart: onStart),
         const SizedBox(height: 22),
@@ -207,7 +215,12 @@ class _HomeTab extends StatelessWidget {
         const SizedBox(height: 22),
         const _SummaryCard(),
         const SizedBox(height: 28),
-        const _SectionHeader('Programs'),
+        _SectionHeader(
+          'Programs',
+          onSeeAll: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const ProgramsScreen()),
+          ),
+        ),
         const SizedBox(height: 14),
         const SizedBox(
           height: 190,
@@ -269,8 +282,9 @@ class _Photo extends StatelessWidget {
 }
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader(this.title);
+  const _SectionHeader(this.title, {this.onSeeAll});
   final String title;
+  final VoidCallback? onSeeAll;
 
   @override
   Widget build(BuildContext context) {
@@ -286,12 +300,15 @@ class _SectionHeader extends StatelessWidget {
           ),
         ),
         const Spacer(),
-        const Text(
-          'See all',
-          style: TextStyle(
-            color: _orange,
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
+        GestureDetector(
+          onTap: onSeeAll,
+          child: const Text(
+            'See all',
+            style: TextStyle(
+              color: _orange,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ],
@@ -300,12 +317,22 @@ class _SectionHeader extends StatelessWidget {
 }
 
 class _HeroCard extends StatelessWidget {
-  const _HeroCard({required this.preset, required this.onStart});
+  const _HeroCard({
+    required this.preset,
+    required this.rest,
+    required this.onStart,
+  });
   final PresetWorkout preset;
+  final bool rest;
   final ValueChanged<PresetWorkout> onStart;
 
   @override
   Widget build(BuildContext context) {
+    final label = rest ? 'Today · Rest day' : 'Today · ${preset.title}';
+    final headline = rest ? 'Recover or train anyway' : preset.focus;
+    final meta = rest ? 'Rest day in your program' : preset.meta;
+    final button = rest ? 'Train anyway' : 'Start workout';
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(24),
       child: SizedBox(
@@ -330,13 +357,13 @@ class _HeroCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Today · ${preset.title}',
-                    style: TextStyle(color: Colors.white70, fontSize: 13),
+                    label,
+                    style: const TextStyle(color: Colors.white70, fontSize: 13),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    preset.focus,
-                    style: TextStyle(
+                    headline,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 26,
                       fontWeight: FontWeight.w700,
@@ -345,8 +372,8 @@ class _HeroCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    preset.meta,
-                    style: TextStyle(color: Colors.white60, fontSize: 13),
+                    meta,
+                    style: const TextStyle(color: Colors.white60, fontSize: 13),
                   ),
                   const SizedBox(height: 16),
                   Row(
@@ -357,22 +384,22 @@ class _HeroCard extends StatelessWidget {
                         child: InkWell(
                           onTap: () => onStart(preset),
                           customBorder: const StadiumBorder(),
-                          child: const Padding(
-                            padding: EdgeInsets.symmetric(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
                                 horizontal: 22, vertical: 13),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text(
-                                  'Start workout',
-                                  style: TextStyle(
+                                  button,
+                                  style: const TextStyle(
                                     color: Colors.black,
                                     fontWeight: FontWeight.w700,
                                     fontSize: 14,
                                   ),
                                 ),
-                                SizedBox(width: 6),
-                                Icon(Icons.arrow_forward_rounded,
+                                const SizedBox(width: 6),
+                                const Icon(Icons.arrow_forward_rounded,
                                     size: 18, color: Colors.black),
                               ],
                             ),
@@ -626,70 +653,79 @@ class _Programs extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView(
       scrollDirection: Axis.horizontal,
-      children: const [
-        _ProgramCard('Strength foundations', '8 weeks · Beginner',
-            'assets/images/program1.jpg'),
-        _ProgramCard('Hypertrophy split', '12 weeks · Intermediate',
-            'assets/images/program2.jpg'),
-        _ProgramCard('Fat loss plan', '6 weeks · All levels',
-            'assets/images/program3.jpg'),
+      children: [
+        for (final p in programs)
+          _ProgramCard(
+            p.title,
+            p.meta,
+            p.image,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                  builder: (_) => ProgramDetailScreen(program: p)),
+            ),
+          ),
       ],
     );
   }
 }
 
 class _ProgramCard extends StatelessWidget {
-  const _ProgramCard(this.title, this.meta, this.image);
+  const _ProgramCard(this.title, this.meta, this.image, {required this.onTap});
   final String title, meta, image;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 160,
-      margin: const EdgeInsets.only(right: 12),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            _Photo(image),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0x00000000), Color(0xE6000000)],
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 160,
+        margin: const EdgeInsets.only(right: 12),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              _Photo(image),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x00000000), Color(0xE6000000)],
+                  ),
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      height: 1.2,
+              Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        height: 1.2,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(meta,
-                      style:
-                          const TextStyle(color: Colors.white60, fontSize: 11)),
-                ],
+                    const SizedBox(height: 4),
+                    Text(meta,
+                        style: const TextStyle(
+                            color: Colors.white60, fontSize: 11)),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 }
+
 // ───────── Quick start ─────────
 
 class _QuickStart extends StatelessWidget {
