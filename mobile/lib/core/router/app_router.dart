@@ -9,6 +9,7 @@ import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/home/presentation/screens/home_screen.dart';
 import '../../features/onboarding/presentation/providers/onboarding_provider.dart';
 import '../../features/onboarding/presentation/screens/welcome_screen.dart';
+import '../../features/setup/presentation/screens/setup_screen.dart';
 import 'route_names.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -43,7 +44,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: RouteNames.onboarding, builder: (_, __) => const WelcomeScreen()),
       GoRoute(path: RouteNames.login, builder: (_, __) => const LoginScreen()),
       GoRoute(path: RouteNames.register, builder: (_, __) => const RegisterScreen()),
-      GoRoute(path: RouteNames.home, builder: (_, __) => const HomeScreen()),
+      GoRoute(
+        path: RouteNames.home,
+        builder: (_, __) => const SetupGate(child: HomeScreen()),
+      ),
     ],
   );
 });
