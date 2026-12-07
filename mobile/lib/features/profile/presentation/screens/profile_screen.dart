@@ -6,6 +6,7 @@ import '../../../auth/presentation/providers/auth_controller.dart';
 import '../../../workouts/domain/entities/workout_record.dart';
 import '../../../workouts/presentation/providers/history_controller.dart';
 import '../../../settings/presentation/providers/weight_unit_provider.dart';
+import '../../../settings/presentation/screens/notifications_screen.dart';
 import '../../../settings/presentation/screens/units_screen.dart';
 import 'edit_profile_screen.dart';
 
@@ -62,8 +63,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         MaterialPageRoute(builder: (_) => const UnitsScreen()),
       );
 
-  void _soon() => ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Coming soon')),
+  void _openNotifications() => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const NotificationsScreen()),
       );
 
   Future<void> _confirmLogout() async {
@@ -152,7 +153,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         _MenuRow(Icons.person_outline_rounded, 'Edit profile', _openEditProfile),
         _MenuRow(
             Icons.straighten_rounded, 'Units (${unit.label})', _openUnits),
-        _MenuRow(Icons.notifications_none_rounded, 'Notifications', _soon),
+        _MenuRow(Icons.notifications_none_rounded, 'Notifications',
+            _openNotifications),
         _MenuRow(
           Icons.info_outline_rounded,
           'About',
