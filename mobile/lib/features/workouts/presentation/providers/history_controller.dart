@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../shared/providers/dio_provider.dart';
+import '../../../../shared/providers/user_data_sync.dart';
 import '../../data/datasources/history_local_ds.dart';
 import '../../data/datasources/history_remote_ds.dart';
 import '../../domain/entities/workout_record.dart';
@@ -17,6 +18,7 @@ class HistoryController extends AsyncNotifier<List<WorkoutRecord>> {
   Future<List<WorkoutRecord>> build() async {
     final local = await ref.read(historyLocalDsProvider).load();
     unawaited(_sync(local));
+    unawaited(ref.read(userDataSyncProvider).pull());
     return local;
   }
 
