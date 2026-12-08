@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../shared/providers/user_data_sync.dart';
 import '../../data/classes_data.dart';
 
 const _orange = Color(0xFFFF6A00);
@@ -16,14 +18,14 @@ const _monthNames = [
 String _two(int n) => n.toString().padLeft(2, '0');
 String _dateKey(DateTime d) => '${d.year}-${_two(d.month)}-${_two(d.day)}';
 
-class ClassesScreen extends StatefulWidget {
+class ClassesScreen extends ConsumerStatefulWidget {
   const ClassesScreen({super.key});
 
   @override
-  State<ClassesScreen> createState() => _ClassesScreenState();
+  ConsumerState<ClassesScreen> createState() => _ClassesScreenState();
 }
 
-class _ClassesScreenState extends State<ClassesScreen> {
+class _ClassesScreenState extends ConsumerState<ClassesScreen> {
   late final List<DateTime> _days;
   int _sel = 0;
   Set<String> _booked = {};
@@ -55,6 +57,7 @@ class _ClassesScreenState extends State<ClassesScreen> {
     });
     final p = await SharedPreferences.getInstance();
     await p.setStringList(_prefKey, _booked.toList());
+    ref.read(userDataSyncProvider).push(_prefKey);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(was ? '${c.name} cancelled' : '${c.name} booked')),
