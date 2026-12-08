@@ -9,6 +9,10 @@ const syncedKeys = <String>[
   'class_bookings',
   'nutrition_log',
   'calorie_goal',
+  'trainer_bookings',
+  'membership_plan',
+  'membership_start',
+  'member_id',
 ];
 
 final userDataSyncProvider =
@@ -44,7 +48,10 @@ class UserDataSync {
     try {
       final p = await SharedPreferences.getInstance();
       final v = p.get(key);
-      if (v == null) return;
+      if (v == null) {
+        await _dio.delete('/sync/$key');
+        return;
+      }
       await _dio.put('/sync/$key', data: {'value': v});
     } catch (_) {
       // Offline or logged out: it uploads on the next app start.
