@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../core/services/notification_service.dart';
+
 const _orange = Color(0xFFFF6A00);
 const _surface = Color(0xFF141416);
 const _line = Color(0xFF232326);
@@ -45,6 +47,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     await p.setBool(key, value);
   }
 
+  Future<void> _apply({bool ask = false}) async {
+    final svc = NotificationService.instance;
+    if (ask) await svc.requestPermission();
+    await svc.rescheduleAll();
+  }
+
   Future<void> _pickTime() async {
     final t = await showTimePicker(
       context: context,
@@ -64,6 +72,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final p = await SharedPreferences.getInstance();
     await p.setInt('notif_hour', t.hour);
     await p.setInt('notif_minute', t.minute);
+    await _apply();
+  }
+
+  Future<void> _sendTest() async {
+    final svc = NotificationService.instance;
+    await svc.requestPermission();
+    await svc.showTest();
   }
 
   @override
@@ -96,9 +111,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   title: 'Workout reminders',
                   subtitle: 'A daily nudge to train',
                   value: _workout,
-                  onChanged: (v) {
+                  onChanged: (v) async {
                     setState(() => _workout = v);
-                    _saveBool('notif_workout', v);
+                    await _saveBool('notif_workout', v);
+                    await _apply(ask: v);
                   },
                 ),
                 if (_workout)
@@ -111,9 +127,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   title: 'Streak alerts',
                   subtitle: "Don't lose your streak",
                   value: _streak,
-                  onChanged: (v) {
+                  onChanged: (v) async {
                     setState(() => _streak = v);
-                    _saveBool('notif_streak', v);
+                    await _saveBool('notif_streak', v);
+                    await _apply(ask: v);
                   },
                 ),
                 _SwitchRow(
@@ -121,10 +138,17 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   title: 'Weekly summary',
                   subtitle: 'Your week in numbers, every Sunday',
                   value: _weekly,
-                  onChanged: (v) {
+                  onChanged: (v) async {
                     setState(() => _weekly = v);
-                    _saveBool('notif_weekly', v);
+                    await _saveBool('notif_weekly', v);
+                    await _apply(ask: v);
                   },
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: _sendTest,
+                  icon: const Icon(Icons.notifications_active_outlined),
+                  label: const Text('Send test notification'),
                 ),
                 const SizedBox(height: 12),
                 const Text(
