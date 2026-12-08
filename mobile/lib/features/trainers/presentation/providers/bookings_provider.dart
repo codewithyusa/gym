@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../shared/providers/user_data_sync.dart';
+
 const _key = 'trainer_bookings';
 
 class Booking {
@@ -43,6 +45,7 @@ class BookingsController extends Notifier<List<Booking>> {
   Future<void> _save() async {
     final p = await SharedPreferences.getInstance();
     await p.setStringList(_key, state.map((b) => b.encoded).toList());
+    ref.read(userDataSyncProvider).push(_key);
   }
 
   bool exists(Booking b) => state.any((x) => x.encoded == b.encoded);
