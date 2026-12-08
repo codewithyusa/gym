@@ -24,6 +24,8 @@ model User {
   refreshTokens  RefreshToken[]
   workoutRecords WorkoutRecord[]
   userData       UserData[]
+  posts          Post[]
+  postLikes      PostLike[]
 }
 
 model RefreshToken {
@@ -58,4 +60,24 @@ model UserData {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, key])
+}
+
+model Post {
+  id        String     @id @default(uuid())
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content   String
+  createdAt DateTime   @default(now())
+  likes     PostLike[]
+
+  @@index([createdAt])
+}
+
+model PostLike {
+  postId String
+  userId String
+  post   Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([postId, userId])
 }
