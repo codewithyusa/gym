@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../shared/providers/user_data_sync.dart';
 import '../../data/membership_plans.dart';
 
 const _planKey = 'membership_plan';
@@ -59,6 +60,10 @@ class MembershipController extends Notifier<Membership?> {
     await p.setString(_planKey, plan.id);
     await p.setString(_startKey, start.toIso8601String());
     state = Membership(planId: plan.id, start: start, memberId: id);
+    final sync = ref.read(userDataSyncProvider);
+    sync.push(_idKey);
+    sync.push(_planKey);
+    sync.push(_startKey);
   }
 
   Future<void> cancel() async {
@@ -66,6 +71,9 @@ class MembershipController extends Notifier<Membership?> {
     await p.remove(_planKey);
     await p.remove(_startKey);
     state = null;
+    final sync = ref.read(userDataSyncProvider);
+    sync.push(_planKey);
+    sync.push(_startKey);
   }
 }
 
