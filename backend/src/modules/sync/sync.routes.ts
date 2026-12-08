@@ -8,5 +8,6 @@ router.use(auth);
 
 router.get('/', controller.list);
 router.put('/:key', controller.save);
+router.delete('/:key', controller.remove);
 
 export default router;

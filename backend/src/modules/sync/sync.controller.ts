@@ -20,3 +20,12 @@ export const save = asyncHandler(async (req, res) => {
   }
   res.json(await service.saveOne(req.user!.id, key, value));
 });
+
+export const remove = asyncHandler(async (req, res) => {
+  const key = String(req.params.key);
+  if (!KEY_RE.test(key)) {
+    res.status(400).json({ message: 'Invalid key' });
+    return;
+  }
+  res.json(await service.removeOne(req.user!.id, key));
+});

@@ -19,3 +19,8 @@ export const saveOne = async (userId: string, key: string, value: unknown) => {
   });
   return { key: row.key, updatedAt: row.updatedAt.toISOString() };
 };
+
+export const removeOne = async (userId: string, key: string) => {
+  const r = await prisma.userData.deleteMany({ where: { userId, key } });
+  return { deleted: r.count > 0 };
+};
