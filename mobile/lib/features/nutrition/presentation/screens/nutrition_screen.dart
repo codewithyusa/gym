@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../shared/providers/user_data_sync.dart';
 import '../../data/foods_data.dart';
 
 const _orange = Color(0xFFFF6A00);
@@ -29,14 +31,14 @@ Food? _food(String id) {
   return null;
 }
 
-class NutritionScreen extends StatefulWidget {
+class NutritionScreen extends ConsumerStatefulWidget {
   const NutritionScreen({super.key});
 
   @override
-  State<NutritionScreen> createState() => _NutritionScreenState();
+  ConsumerState<NutritionScreen> createState() => _NutritionScreenState();
 }
 
-class _NutritionScreenState extends State<NutritionScreen> {
+class _NutritionScreenState extends ConsumerState<NutritionScreen> {
   DateTime _day = _today();
   List<String> _log = [];
   int _goal = 2200;
@@ -59,6 +61,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
   Future<void> _save() async {
     final p = await SharedPreferences.getInstance();
     await p.setStringList(_logKey, _log);
+    ref.read(userDataSyncProvider).push(_logKey);
   }
 
   Future<void> _add() async {
@@ -109,6 +112,7 @@ class _NutritionScreenState extends State<NutritionScreen> {
     final g = v.clamp(800, 6000).toInt();
     final p = await SharedPreferences.getInstance();
     await p.setInt(_goalKey, g);
+    ref.read(userDataSyncProvider).push(_goalKey);
     if (!mounted) return;
     setState(() => _goal = g);
   }
