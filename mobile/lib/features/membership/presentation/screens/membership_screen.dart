@@ -4,6 +4,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../data/membership_plans.dart';
 import '../providers/membership_provider.dart';
+import 'payment_screen.dart';
 
 const _orange = Color(0xFFFF6A00);
 const _surface = Color(0xFF141416);
@@ -15,6 +16,11 @@ const _months = [
 ];
 
 String _date(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
+
+int _priceOf(MembershipPlan plan) {
+  final match = RegExp(r'[\d,]+').firstMatch(plan.priceText)?.group(0);
+  return int.tryParse((match ?? '').replaceAll(',', '')) ?? 0;
+}
 
 class MembershipScreen extends ConsumerWidget {
   const MembershipScreen({super.key});
@@ -60,8 +66,8 @@ class _MemberCard extends ConsumerWidget {
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Cancel it',
-                style: TextStyle(color: Colors.red)),
+            child:
+                const Text('Cancel it', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -203,6 +209,26 @@ class _Plans extends ConsumerWidget {
 
   final bool expired;
 
+  Future<void> _choose(
+    BuildContext context,
+    WidgetRef ref,
+    MembershipPlan plan,
+  ) async {
+    final paid = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) =>
+            PaymentScreen(planName: plan.name, priceEtb: _priceOf(plan)),
+      ),
+    );
+    if (paid != true) return;
+
+    await ref.read(membershipProvider.notifier).join(plan);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Payment successful. ${plan.name} started')),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return ListView(
@@ -229,17 +255,11 @@ class _Plans extends ConsumerWidget {
         for (final plan in membershipPlans)
           _PlanCard(
             plan: plan,
-            onChoose: () async {
-              await ref.read(membershipProvider.notifier).join(plan);
-              if (!context.mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('${plan.name} membership started')),
-              );
-            },
+            onChoose: () => _choose(context, ref, plan),
           ),
         const SizedBox(height: 4),
         const Text(
-          'Demo mode: no payment is taken yet.',
+          'Demo mode: no real money is taken.',
           style: TextStyle(color: Colors.white38, fontSize: 12),
         ),
       ],
