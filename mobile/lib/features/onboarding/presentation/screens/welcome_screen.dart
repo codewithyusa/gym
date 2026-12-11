@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/router/route_names.dart';
 import '../providers/onboarding_provider.dart';
@@ -41,10 +40,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   }
 
   Future<void> _finish() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('seenOnboarding', true);
+    await ref.read(seenOnboardingProvider.notifier).markSeen();
     if (!mounted) return;
-    ref.read(seenOnboardingProvider.notifier).update((_) => true);
     context.go(RouteNames.register);
   }
 
