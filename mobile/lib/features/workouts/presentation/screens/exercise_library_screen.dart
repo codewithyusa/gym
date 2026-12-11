@@ -94,7 +94,7 @@ class ExerciseLibraryScreen extends ConsumerWidget {
                   : ListView.separated(
                       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                       itemCount: exercises.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 10),
+                      separatorBuilder: (_, _) => const SizedBox(height: 10),
                       itemBuilder: (_, i) => ExerciseTile(
                         exercise: exercises[i],
                         onTap: () => Navigator.of(context).push(

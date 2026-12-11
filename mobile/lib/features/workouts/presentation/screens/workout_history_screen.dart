@@ -43,7 +43,7 @@ class WorkoutHistoryScreen extends ConsumerWidget {
           return ListView.separated(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
             itemCount: list.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
             itemBuilder: (_, i) {
               final r = list[i];
               final sets = '${r.doneSets} ${r.doneSets == 1 ? 'set' : 'sets'}';

@@ -269,7 +269,7 @@ class _Photo extends StatelessWidget {
     return Image.asset(
       path,
       fit: BoxFit.cover,
-      errorBuilder: (_, error, __) {
+      errorBuilder: (_, error, _) {
         debugPrint('IMAGE ERROR $path: $error');
         return Container(
           color: const Color(0xFF1B1B1E),

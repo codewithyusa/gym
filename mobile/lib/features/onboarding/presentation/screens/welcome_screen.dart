@@ -138,7 +138,7 @@ class _SlideView extends StatelessWidget {
         Image.asset(
           slide.image,
           fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => Container(color: _dark),
+          errorBuilder: (_, _, _) => Container(color: _dark),
         ),
         const DecoratedBox(
           decoration: BoxDecoration(

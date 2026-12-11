@@ -14,8 +14,8 @@ import 'route_names.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
-  ref.listen(authControllerProvider, (_, __) => refresh.value++);
-  ref.listen(seenOnboardingProvider, (_, __) => refresh.value++);
+  ref.listen(authControllerProvider, (_, _) => refresh.value++);
+  ref.listen(seenOnboardingProvider, (_, _) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
   return GoRouter(
@@ -40,13 +40,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       };
     },
     routes: [
-      GoRoute(path: RouteNames.splash, builder: (_, __) => const SplashScreen()),
-      GoRoute(path: RouteNames.onboarding, builder: (_, __) => const WelcomeScreen()),
-      GoRoute(path: RouteNames.login, builder: (_, __) => const LoginScreen()),
-      GoRoute(path: RouteNames.register, builder: (_, __) => const RegisterScreen()),
+      GoRoute(path: RouteNames.splash, builder: (_, _) => const SplashScreen()),
+      GoRoute(path: RouteNames.onboarding, builder: (_, _) => const WelcomeScreen()),
+      GoRoute(path: RouteNames.login, builder: (_, _) => const LoginScreen()),
+      GoRoute(path: RouteNames.register, builder: (_, _) => const RegisterScreen()),
       GoRoute(
         path: RouteNames.home,
-        builder: (_, __) => const SetupGate(child: HomeScreen()),
+        builder: (_, _) => const SetupGate(child: HomeScreen()),
       ),
     ],
   );

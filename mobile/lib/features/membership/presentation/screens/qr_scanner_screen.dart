@@ -103,7 +103,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: _orange.withOpacity(0.15),
+                color: _orange.withValues(alpha: 0.15),
                 border: Border.all(color: _orange),
                 borderRadius: BorderRadius.circular(12),
               ),

@@ -283,7 +283,7 @@ class _LineChartPainter extends CustomPainter {
           ..shader = LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [_orange.withOpacity(0.28), _orange.withOpacity(0)],
+            colors: [_orange.withValues(alpha: 0.28), _orange.withValues(alpha: 0)],
           ).createShader(Offset.zero & size),
       );
 

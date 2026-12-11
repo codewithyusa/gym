@@ -21,7 +21,7 @@ const _dayNames = [
 Widget _photo(String path) => Image.asset(
       path,
       fit: BoxFit.cover,
-      errorBuilder: (_, __, ___) => Container(
+      errorBuilder: (_, _, _) => Container(
         color: const Color(0xFF1B1B1E),
         alignment: Alignment.center,
         child: const Icon(Icons.fitness_center, color: Colors.white12, size: 40),

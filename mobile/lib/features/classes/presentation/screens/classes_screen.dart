@@ -97,7 +97,7 @@ class _ClassesScreenState extends ConsumerState<ClassesScreen> {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: _days.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (_, i) {
                 final d = _days[i];
                 final on = i == _sel;
