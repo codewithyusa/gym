@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/set_log.dart';
 import '../../domain/entities/workout.dart';
+import '../../domain/entities/workout_record.dart';
+import 'history_controller.dart';
 
 class ActiveWorkoutState {
   final Workout workout;
@@ -30,14 +32,37 @@ class ActiveWorkoutController extends Notifier<ActiveWorkoutState?> {
   ActiveWorkoutState? build() => null;
 
   void start(Workout w) {
+    final last = _lastWeights(ref.read(historyProvider).value ?? []);
     state = ActiveWorkoutState(
       workout: w,
       logs: [
         for (final e in w.exercises)
-          List.generate(e.sets, (_) => SetLog(reps: e.reps)),
+          List.generate(e.sets, (i) {
+            final prev = last[e.exercise.name];
+            final kg =
+                prev == null ? 0.0 : (i < prev.length ? prev[i] : prev.last);
+            return SetLog(reps: e.reps, weightKg: kg);
+          }),
       ],
       startedAt: DateTime.now(),
     );
+  }
+
+  /// Weights from the most recent session that included each exercise.
+  Map<String, List<double>> _lastWeights(List<WorkoutRecord> records) {
+    final sorted = [...records]..sort((a, b) => b.date.compareTo(a.date));
+    final out = <String, List<double>>{};
+    for (final r in sorted) {
+      for (final ex in r.exercises) {
+        if (out.containsKey(ex.name)) continue;
+        final w = [
+          for (final s in ex.sets)
+            if (s.done && s.weightKg > 0) s.weightKg,
+        ];
+        if (w.isNotEmpty) out[ex.name] = w;
+      }
+    }
+    return out;
   }
 
   void _updateSet(int ex, int set, SetLog Function(SetLog) change) {
