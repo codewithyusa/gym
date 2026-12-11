@@ -25,7 +25,13 @@ class RestTimerController extends Notifier<int> {
   }
 
   void add(int seconds) {
-    if (state > 0) state = state + seconds;
+    if (state <= 0) return;
+    final next = state + seconds;
+    if (next <= 0) {
+      skip();
+    } else {
+      state = next;
+    }
   }
 
   void skip() {
