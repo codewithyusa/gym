@@ -7,6 +7,7 @@ import '../../../workouts/domain/entities/workout_record.dart';
 import '../../../workouts/presentation/providers/history_controller.dart';
 import '../../../settings/presentation/providers/weekly_goal_provider.dart';
 import '../../../settings/presentation/providers/weight_unit_provider.dart';
+import '../../../membership/presentation/providers/membership_provider.dart';
 import '../../../membership/presentation/screens/membership_screen.dart';
 import '../../../membership/presentation/screens/qr_scanner_screen.dart';
 import '../../../trainers/presentation/screens/trainers_screen.dart';
@@ -67,37 +68,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     _loadSavedName();
   }
 
-  void _openUnits() => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const UnitsScreen()),
+  void _open(Widget screen) => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => screen),
       );
 
-  void _openMembership() => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const MembershipScreen()),
-      );
-
-  void _openScanner() => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const QrScannerScreen()),
-      );
-
-  void _openTrainers() => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const TrainersScreen()),
-      );
-
-  void _openClasses() => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const ClassesScreen()),
-      );
-
-  void _openNutrition() => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const NutritionScreen()),
-      );
-
-  void _openCommunity() => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const CommunityScreen()),
-      );
-
-  void _openNotifications() => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const NotificationsScreen()),
-      );
+  Future<void> _clearUserData() async {
+    final p = await SharedPreferences.getInstance();
+    for (final key in p.getKeys().toList()) {
+      final k = key.toLowerCase();
+      if (k.contains('onboard') || k.contains('unit')) continue;
+      await p.remove(key);
+    }
+    ref.invalidate(historyProvider);
+    ref.invalidate(weeklyGoalProvider);
+    ref.invalidate(membershipProvider);
+  }
 
   Future<void> _confirmLogout() async {
     final ok = await showDialog<bool>(
@@ -121,6 +106,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
     if (ok == true) {
       await ref.read(authControllerProvider.notifier).logout();
+      await _clearUserData();
     }
   }
 
@@ -183,16 +169,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         ),
         const SizedBox(height: 24),
         _MenuRow(Icons.person_outline_rounded, 'Edit profile', _openEditProfile),
-        _MenuRow(Icons.card_membership_rounded, 'Membership', _openMembership),
-        _MenuRow(Icons.qr_code_scanner_rounded, 'Check-in scanner', _openScanner),
-        _MenuRow(Icons.groups_rounded, 'Trainers', _openTrainers),
-        _MenuRow(Icons.event_available_rounded, 'Classes', _openClasses),
-        _MenuRow(Icons.restaurant_rounded, 'Nutrition', _openNutrition),
-        _MenuRow(Icons.forum_rounded, 'Community', _openCommunity),
-        _MenuRow(
-            Icons.straighten_rounded, 'Units (${unit.label})', _openUnits),
+        _MenuRow(Icons.card_membership_rounded, 'Membership',
+            () => _open(const MembershipScreen())),
+        _MenuRow(Icons.qr_code_scanner_rounded, 'Check-in scanner',
+            () => _open(const QrScannerScreen())),
+        _MenuRow(Icons.groups_rounded, 'Trainers',
+            () => _open(const TrainersScreen())),
+        _MenuRow(Icons.event_available_rounded, 'Classes',
+            () => _open(const ClassesScreen())),
+        _MenuRow(Icons.restaurant_rounded, 'Nutrition',
+            () => _open(const NutritionScreen())),
+        _MenuRow(Icons.forum_rounded, 'Community',
+            () => _open(const CommunityScreen())),
+        _MenuRow(Icons.straighten_rounded, 'Units (${unit.label})',
+            () => _open(const UnitsScreen())),
         _MenuRow(Icons.notifications_none_rounded, 'Notifications',
-            _openNotifications),
+            () => _open(const NotificationsScreen())),
         _MenuRow(
           Icons.info_outline_rounded,
           'About',
