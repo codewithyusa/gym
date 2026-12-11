@@ -44,7 +44,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('seenOnboarding', true);
     if (!mounted) return;
-    ref.read(seenOnboardingProvider.notifier).state = true;
+    ref.read(seenOnboardingProvider.notifier).update((_) => true);
     context.go(RouteNames.register);
   }
 
