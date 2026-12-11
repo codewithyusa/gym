@@ -167,10 +167,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             _Stat('${_streak(records)}', 'Day streak'),
           ],
         ),
-        const SizedBox(height: 24),
-        _MenuRow(Icons.person_outline_rounded, 'Edit profile', _openEditProfile),
+        const SizedBox(height: 26),
+        const _SectionLabel('ACCOUNT'),
+        _MenuRow(
+            Icons.person_outline_rounded, 'Edit profile', _openEditProfile),
         _MenuRow(Icons.card_membership_rounded, 'Membership',
             () => _open(const MembershipScreen())),
+        const SizedBox(height: 14),
+        const _SectionLabel('GYM'),
         _MenuRow(Icons.qr_code_scanner_rounded, 'Check-in scanner',
             () => _open(const QrScannerScreen())),
         _MenuRow(Icons.groups_rounded, 'Trainers',
@@ -181,6 +185,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             () => _open(const NutritionScreen())),
         _MenuRow(Icons.forum_rounded, 'Community',
             () => _open(const CommunityScreen())),
+        const SizedBox(height: 14),
+        const _SectionLabel('SETTINGS'),
         _MenuRow(Icons.straighten_rounded, 'Units (${unit.label})',
             () => _open(const UnitsScreen())),
         _MenuRow(Icons.notifications_none_rounded, 'Notifications',
@@ -194,10 +200,31 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             applicationVersion: '1.0.0',
           ),
         ),
-        _MenuRow(Icons.logout_rounded, 'Log out', _confirmLogout),
+        const SizedBox(height: 14),
+        _MenuRow(Icons.logout_rounded, 'Log out', _confirmLogout,
+            danger: true),
       ],
     );
   }
+}
+
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(4, 0, 0, 10),
+        child: Text(
+          text,
+          style: const TextStyle(
+            color: Colors.white38,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.2,
+          ),
+        ),
+      );
 }
 
 class _Stat extends StatelessWidget {
@@ -230,40 +257,48 @@ class _Stat extends StatelessWidget {
 }
 
 class _MenuRow extends StatelessWidget {
-  const _MenuRow(this.icon, this.label, this.onTap);
+  const _MenuRow(this.icon, this.label, this.onTap, {this.danger = false});
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+  final bool danger;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: Material(
-          color: _surface,
+  Widget build(BuildContext context) {
+    final color = danger ? const Color(0xFFFF5252) : Colors.white;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: _surface,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          onTap: onTap,
           borderRadius: BorderRadius.circular(16),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(16),
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: _line),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: danger ? const Color(0x55FF5252) : _line,
               ),
-              child: Row(
-                children: [
-                  Icon(icon, color: Colors.white70, size: 20),
-                  const SizedBox(width: 12),
-                  Text(label,
-                      style: const TextStyle(
-                          color: Colors.white, fontWeight: FontWeight.w600)),
-                  const Spacer(),
+            ),
+            child: Row(
+              children: [
+                Icon(icon,
+                    color: danger ? color : Colors.white70, size: 20),
+                const SizedBox(width: 12),
+                Text(label,
+                    style: TextStyle(
+                        color: color, fontWeight: FontWeight.w600)),
+                const Spacer(),
+                if (!danger)
                   const Icon(Icons.chevron_right_rounded,
                       color: Colors.white38),
-                ],
-              ),
+              ],
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
 }
