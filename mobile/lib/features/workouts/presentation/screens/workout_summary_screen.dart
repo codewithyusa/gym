@@ -4,9 +4,37 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../settings/presentation/providers/weight_unit_provider.dart';
 import '../../domain/entities/workout_record.dart';
+import '../providers/history_controller.dart';
 
 const _orange = Color(0xFFFF6A00);
 const _dark = Color(0xFF151515);
+
+double _bestWeight(RecordExercise ex) => ex.sets
+    .where((s) => s.done)
+    .fold(0.0, (m, s) => s.weightKg > m ? s.weightKg : m);
+
+/// Exercise name -> new best weight, only where it beats earlier sessions.
+Map<String, double> _findPrs(
+  WorkoutRecord record,
+  List<WorkoutRecord> history,
+) {
+  final prevBest = <String, double>{};
+  for (final r in history) {
+    if (!r.date.isBefore(record.date)) continue;
+    for (final ex in r.exercises) {
+      final best = _bestWeight(ex);
+      if (best > (prevBest[ex.name] ?? 0)) prevBest[ex.name] = best;
+    }
+  }
+
+  final prs = <String, double>{};
+  for (final ex in record.exercises) {
+    final best = _bestWeight(ex);
+    final prev = prevBest[ex.name];
+    if (prev != null && best > prev) prs[ex.name] = best;
+  }
+  return prs;
+}
 
 class WorkoutSummaryScreen extends ConsumerWidget {
   final WorkoutRecord record;
@@ -29,6 +57,9 @@ class WorkoutSummaryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final unit = ref.watch(weightUnitProvider);
+    final history = ref.watch(historyProvider).value ?? const [];
+    final prs = _findPrs(record, history);
+
     return PopScope(
       canPop: !fromFinish,
       onPopInvokedWithResult: (didPop, _) {
@@ -64,9 +95,15 @@ class WorkoutSummaryScreen extends ConsumerWidget {
                     label: 'SETS',
                     value: '${record.doneSets}/${record.totalSets}'),
                 const SizedBox(width: 10),
-                _Stat(label: 'VOLUME', value: unit.formatVolume(record.volumeKg)),
+                _Stat(
+                    label: 'VOLUME',
+                    value: unit.formatVolume(record.volumeKg)),
               ],
             ),
+            if (prs.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              _PrBanner(count: prs.length),
+            ],
             const SizedBox(height: 24),
             for (final ex in record.exercises)
               Container(
@@ -75,15 +112,26 @@ class WorkoutSummaryScreen extends ConsumerWidget {
                 decoration: BoxDecoration(
                   color: _dark,
                   borderRadius: BorderRadius.circular(14),
+                  border: prs.containsKey(ex.name)
+                      ? Border.all(color: _orange.withValues(alpha: 0.6))
+                      : null,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(ex.name,
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700)),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(ex.name,
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700)),
+                        ),
+                        if (prs.containsKey(ex.name))
+                          _PrBadge(label: unit.format(prs[ex.name]!)),
+                      ],
+                    ),
                     const SizedBox(height: 10),
                     if (!ex.sets.any((s) => s.done))
                       const Text('No sets completed',
@@ -141,6 +189,58 @@ class WorkoutSummaryScreen extends ConsumerWidget {
   }
 }
 
+class _PrBanner extends StatelessWidget {
+  final int count;
+  const _PrBanner({required this.count});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: _orange.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: _orange),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.emoji_events_rounded, color: _orange),
+          const SizedBox(width: 10),
+          Text(
+            count == 1 ? 'NEW PERSONAL RECORD!' : '$count NEW PERSONAL RECORDS!',
+            style: GoogleFonts.bebasNeue(
+                fontSize: 22, letterSpacing: 1, color: _orange),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PrBadge extends StatelessWidget {
+  final String label;
+  const _PrBadge({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: _orange,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        'PR  $label',
+        style: const TextStyle(
+          color: Colors.black,
+          fontSize: 12,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+  }
+}
+
 class _Stat extends StatelessWidget {
   final String label, value;
   const _Stat({required this.label, required this.value});
@@ -157,7 +257,8 @@ class _Stat extends StatelessWidget {
         child: Column(
           children: [
             Text(value,
-                style: GoogleFonts.bebasNeue(fontSize: 26, color: Colors.white)),
+                style:
+                    GoogleFonts.bebasNeue(fontSize: 26, color: Colors.white)),
             const SizedBox(height: 2),
             Text(label,
                 style: const TextStyle(color: Colors.white38, fontSize: 11)),
