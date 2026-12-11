@@ -38,6 +38,7 @@ class WorkoutBuilderScreen extends ConsumerWidget {
             decoration: InputDecoration(
               hintText: 'Workout name (e.g. Push day)',
               hintStyle: const TextStyle(color: Colors.white38),
+              errorText: state.hasValidName ? null : 'Use at least 2 characters',
               filled: true,
               fillColor: _dark,
               border: OutlineInputBorder(
@@ -212,7 +213,8 @@ class _Stepper extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text('$value',
-                  style: GoogleFonts.bebasNeue(fontSize: 24, color: Colors.white)),
+                  style:
+                      GoogleFonts.bebasNeue(fontSize: 24, color: Colors.white)),
               Text(label,
                   style: const TextStyle(color: Colors.white38, fontSize: 11)),
             ],
@@ -255,7 +257,8 @@ class _Picker extends ConsumerWidget {
                 final e = all[i];
                 final added = chosen.contains(e.id);
                 return ListTile(
-                  title: Text(e.name, style: const TextStyle(color: Colors.white)),
+                  title:
+                      Text(e.name, style: const TextStyle(color: Colors.white)),
                   subtitle: Text(e.muscle.label,
                       style: const TextStyle(color: Colors.white54)),
                   trailing: Icon(

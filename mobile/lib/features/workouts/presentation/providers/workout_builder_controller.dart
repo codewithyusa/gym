@@ -9,7 +9,13 @@ class WorkoutBuilderState {
 
   const WorkoutBuilderState({this.name = '', this.items = const []});
 
-  bool get canStart => items.isNotEmpty;
+  /// Name is optional, but if typed it needs at least 2 characters.
+  bool get hasValidName {
+    final n = name.trim();
+    return n.isEmpty || n.length >= 2;
+  }
+
+  bool get canStart => items.isNotEmpty && hasValidName;
 
   WorkoutBuilderState copyWith({String? name, List<WorkoutExercise>? items}) =>
       WorkoutBuilderState(name: name ?? this.name, items: items ?? this.items);
