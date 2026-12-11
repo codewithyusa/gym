@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../shared/providers/user_data_sync.dart';
 import '../../data/classes_data.dart';
+import 'class_detail_screen.dart';
 
 const _orange = Color(0xFFFF6A00);
 const _surface = Color(0xFF141416);
@@ -61,6 +62,20 @@ class _ClassesScreenState extends ConsumerState<ClassesScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(was ? '${c.name} cancelled' : '${c.name} booked')),
+    );
+  }
+
+  void _open(GymClass c, DateTime d, bool booked, int left) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ClassDetailScreen(
+          gymClass: c,
+          day: d,
+          booked: booked,
+          spotsLeft: left,
+          onToggle: () => _toggle(c, d),
+        ),
+      ),
     );
   }
 
@@ -143,58 +158,62 @@ class _ClassesScreenState extends ConsumerState<ClassesScreen> {
             ...todays.map((c) {
               final booked = _booked.contains('${c.id}|${_dateKey(day)}');
               final left = c.spots - (booked ? 1 : 0);
-              return Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: _surface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: booked ? _orange : _line),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 46,
-                      height: 46,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF1C1C1F),
-                        borderRadius: BorderRadius.circular(12),
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _open(c, day, booked, left),
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: _surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: booked ? _orange : _line),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 46,
+                        height: 46,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1C1C1F),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(c.icon, color: _orange),
                       ),
-                      child: Icon(c.icon, color: _orange),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(c.name,
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700)),
-                          const SizedBox(height: 2),
-                          Text('${c.time} · ${c.minutes} min · ${c.coach}',
-                              style: const TextStyle(
-                                  color: Colors.white54, fontSize: 12)),
-                          Text('$left spots left',
-                              style: const TextStyle(
-                                  color: Colors.white38, fontSize: 12)),
-                        ],
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(c.name,
+                                style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700)),
+                            const SizedBox(height: 2),
+                            Text('${c.time} · ${c.minutes} min · ${c.coach}',
+                                style: const TextStyle(
+                                    color: Colors.white54, fontSize: 12)),
+                            Text('$left spots left',
+                                style: const TextStyle(
+                                    color: Colors.white38, fontSize: 12)),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    booked
-                        ? OutlinedButton(
-                            onPressed: () => _toggle(c, day),
-                            child: const Text('Cancel'),
-                          )
-                        : FilledButton(
-                            style: FilledButton.styleFrom(
-                                backgroundColor: _orange,
-                                foregroundColor: Colors.black),
-                            onPressed: () => _toggle(c, day),
-                            child: const Text('Book'),
-                          ),
-                  ],
+                      const SizedBox(width: 8),
+                      booked
+                          ? OutlinedButton(
+                              onPressed: () => _toggle(c, day),
+                              child: const Text('Cancel'),
+                            )
+                          : FilledButton(
+                              style: FilledButton.styleFrom(
+                                  backgroundColor: _orange,
+                                  foregroundColor: Colors.black),
+                              onPressed: () => _toggle(c, day),
+                              child: const Text('Book'),
+                            ),
+                    ],
+                  ),
                 ),
               );
             }),
