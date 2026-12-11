@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/trainers_data.dart';
 import '../providers/bookings_provider.dart';
+import 'trainer_profile_screen.dart';
 
 const _orange = Color(0xFFFF6A00);
 const _surface = Color(0xFF141416);
@@ -94,7 +95,15 @@ class TrainersScreen extends ConsumerWidget {
               trainer: t,
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(
-                    builder: (_) => TrainerDetailScreen(trainer: t)),
+                  builder: (profileContext) => TrainerProfileScreen(
+                    trainer: t,
+                    onBook: () => Navigator.of(profileContext).pushReplacement(
+                      MaterialPageRoute(
+                        builder: (_) => TrainerDetailScreen(trainer: t),
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ),
         ],
