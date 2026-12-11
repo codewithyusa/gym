@@ -24,6 +24,8 @@ dependencies:
   timezone: ^0.10.1
   flutter_timezone: ^5.1.1
 
+  flutter_localizations: any
+  intl: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
