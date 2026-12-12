@@ -104,7 +104,9 @@ class _Body extends ConsumerWidget {
 
     return RefreshIndicator(
       color: _orange,
-      onRefresh: () async => ref.invalidate(historyProvider),
+      onRefresh: () async {
+        await ref.refresh(historyProvider.future);
+      },
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(20),
