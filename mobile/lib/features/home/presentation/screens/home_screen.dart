@@ -9,6 +9,7 @@ import '../../../programs/presentation/screens/programs_screen.dart';
 import '../../../progress/presentation/screens/progress_screen.dart';
 import '../../../settings/presentation/providers/weekly_goal_provider.dart';
 import '../../../settings/presentation/providers/weight_unit_provider.dart';
+import '../../../settings/presentation/screens/notifications_screen.dart';
 import '../../../workouts/domain/entities/workout_record.dart';
 import '../../../workouts/presentation/providers/history_controller.dart';
 import '../../../workouts/data/datasources/preset_workouts.dart';
@@ -79,7 +80,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final name = ref.watch(authControllerProvider).user?.name ?? '';
     final tabs = [
-      _HomeTab(name: name, onStart: _startPreset),
+      _HomeTab(
+        name: name,
+        onStart: _startPreset,
+        onProfile: () => setState(() => _tab = 3),
+      ),
       const ExerciseLibraryScreen(),
       const ProgressScreen(),
       const ProfileScreen(),
@@ -158,10 +163,15 @@ class _BottomNav extends StatelessWidget {
 // ───────── Home tab ─────────
 
 class _HomeTab extends ConsumerWidget {
-  const _HomeTab({required this.name, required this.onStart});
+  const _HomeTab({
+    required this.name,
+    required this.onStart,
+    required this.onProfile,
+  });
 
   final String name;
   final ValueChanged<PresetWorkout> onStart;
+  final VoidCallback onProfile;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -202,19 +212,30 @@ class _HomeTab extends ConsumerWidget {
                   ],
                 ),
               ),
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _surface,
-                  border: Border.all(color: _line),
+              InkWell(
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                      builder: (_) => const NotificationsScreen()),
                 ),
-                child: const Icon(Icons.notifications_none_rounded,
-                    color: Colors.white70, size: 22),
+                customBorder: const CircleBorder(),
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: _surface,
+                    border: Border.all(color: _line),
+                  ),
+                  child: const Icon(Icons.notifications_none_rounded,
+                      color: Colors.white70, size: 22),
+                ),
               ),
               const SizedBox(width: 10),
-              _Avatar(letter: _initial(name), size: 44),
+              InkWell(
+                onTap: onProfile,
+                customBorder: const CircleBorder(),
+                child: _Avatar(letter: _initial(name), size: 44),
+              ),
             ],
           ),
           const SizedBox(height: 22),
