@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../shared/providers/dio_provider.dart';
+import '../../../../shared/widgets/state_view.dart';
 
 const _orange = Color(0xFFFF6A00);
 const _surface = Color(0xFF141416);
@@ -61,6 +62,11 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
         _error = 'Could not load posts';
       });
     }
+  }
+
+  Future<void> _retry() async {
+    setState(() => _loading = true);
+    await _load();
   }
 
   Future<void> _post() async {
@@ -156,14 +162,19 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
       return const Center(child: CircularProgressIndicator(color: _orange));
     }
     if (_error != null) {
-      return Center(
-        child: TextButton(onPressed: _load, child: Text('$_error. Tap to retry')),
+      return StateView(
+        icon: Icons.wifi_off_rounded,
+        title: 'Could not load posts',
+        message: 'Check your connection and try again.',
+        actionLabel: 'Retry',
+        onAction: _retry,
       );
     }
     if (_posts.isEmpty) {
-      return const Center(
-        child: Text('No posts yet. Be the first!',
-            style: TextStyle(color: Colors.white54)),
+      return const StateView(
+        icon: Icons.forum_outlined,
+        title: 'No posts yet',
+        message: 'Be the first to share your progress.',
       );
     }
     return RefreshIndicator(
@@ -172,76 +183,106 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
       child: ListView.builder(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         itemCount: _posts.length,
-        itemBuilder: (_, i) {
-          final p = _posts[i];
-          final author = (p['author'] as String? ?? '?');
-          final liked = p['liked'] == true;
-          return Container(
-            margin: const EdgeInsets.only(bottom: 10),
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: _surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: _line),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 16,
-                      backgroundColor: const Color(0xFF1C1C1F),
-                      child: Text(
-                        author.isEmpty ? '?' : author[0].toUpperCase(),
-                        style: const TextStyle(color: _orange),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(author,
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700)),
-                    ),
-                    Text(_ago(p['createdAt'] as String? ?? ''),
-                        style: const TextStyle(
-                            color: Colors.white38, fontSize: 12)),
-                    if (p['mine'] == true)
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        icon: const Icon(Icons.delete_outline_rounded,
-                            color: Colors.white38, size: 20),
-                        onPressed: () => _delete(i),
-                      ),
-                  ],
+        itemBuilder: (_, i) => _PostCard(
+          post: _posts[i],
+          onLike: () => _like(i),
+          onDelete: () => _delete(i),
+        ),
+      ),
+    );
+  }
+}
+
+class _PostCard extends StatelessWidget {
+  final Map<String, dynamic> post;
+  final VoidCallback onLike;
+  final VoidCallback onDelete;
+
+  const _PostCard({
+    required this.post,
+    required this.onLike,
+    required this.onDelete,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final author = post['author'] as String? ?? '?';
+    final liked = post['liked'] == true;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: _surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                radius: 16,
+                backgroundColor: const Color(0xFF1C1C1F),
+                child: Text(
+                  author.isEmpty ? '?' : author[0].toUpperCase(),
+                  style: const TextStyle(color: _orange),
                 ),
-                const SizedBox(height: 10),
-                Text(p['content'] as String? ?? '',
-                    style: const TextStyle(color: Colors.white70)),
-                const SizedBox(height: 8),
-                InkWell(
-                  onTap: () => _like(i),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        liked
-                            ? Icons.favorite_rounded
-                            : Icons.favorite_border_rounded,
-                        color: liked ? _orange : Colors.white38,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 6),
-                      Text('${p['likes'] ?? 0}',
-                          style: const TextStyle(color: Colors.white54)),
-                    ],
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  author,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
                   ),
+                ),
+              ),
+              Text(
+                _ago(post['createdAt'] as String? ?? ''),
+                style: const TextStyle(color: Colors.white38, fontSize: 12),
+              ),
+              if (post['mine'] == true)
+                IconButton(
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(
+                    Icons.delete_outline_rounded,
+                    color: Colors.white38,
+                    size: 20,
+                  ),
+                  onPressed: onDelete,
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            post['content'] as String? ?? '',
+            style: const TextStyle(color: Colors.white70),
+          ),
+          const SizedBox(height: 8),
+          InkWell(
+            onTap: onLike,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  liked
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
+                  color: liked ? _orange : Colors.white38,
+                  size: 20,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '${post['likes'] ?? 0}',
+                  style: const TextStyle(color: Colors.white54),
                 ),
               ],
             ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }
