@@ -172,7 +172,9 @@ class _HomeTab extends ConsumerWidget {
 
     return RefreshIndicator(
       color: _orange,
-      onRefresh: () async => ref.invalidate(historyProvider),
+      onRefresh: () async {
+        await ref.refresh(historyProvider.future);
+      },
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
