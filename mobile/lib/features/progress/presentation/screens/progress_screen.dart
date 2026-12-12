@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../shared/widgets/shimmer_box.dart';
 import '../../../../shared/widgets/state_view.dart';
 import '../../../settings/presentation/providers/weight_unit_provider.dart';
 import '../../../workouts/domain/entities/workout_record.dart';
@@ -18,8 +19,7 @@ class ProgressScreen extends ConsumerWidget {
     final history = ref.watch(historyProvider);
     return SafeArea(
       child: history.when(
-        loading: () =>
-            const Center(child: CircularProgressIndicator(color: _orange)),
+        loading: () => const _ProgressSkeleton(),
         error: (e, _) => StateView(
           icon: Icons.error_outline_rounded,
           title: 'Could not load progress',
@@ -37,6 +37,33 @@ class ProgressScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _ProgressSkeleton extends StatelessWidget {
+  const _ProgressSkeleton();
+
+  @override
+  Widget build(BuildContext context) => ListView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(20),
+        children: const [
+          ShimmerBox(height: 32, width: 140),
+          SizedBox(height: 16),
+          Row(children: [
+            Expanded(child: ShimmerBox(height: 76)),
+            SizedBox(width: 10),
+            Expanded(child: ShimmerBox(height: 76)),
+            SizedBox(width: 10),
+            Expanded(child: ShimmerBox(height: 76)),
+          ]),
+          SizedBox(height: 10),
+          ShimmerBox(height: 52),
+          SizedBox(height: 20),
+          ShimmerBox(height: 160),
+          SizedBox(height: 20),
+          ShimmerBox(height: 200),
+        ],
+      );
 }
 
 class _Body extends ConsumerWidget {
