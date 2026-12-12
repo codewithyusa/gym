@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../shared/widgets/state_view.dart';
 import '../../../settings/presentation/providers/weight_unit_provider.dart';
 import '../../../workouts/domain/entities/workout_record.dart';
 import '../../../workouts/presentation/providers/history_controller.dart';
@@ -19,20 +20,23 @@ class ProgressScreen extends ConsumerWidget {
       child: history.when(
         loading: () =>
             const Center(child: CircularProgressIndicator(color: _orange)),
-        error: (e, _) => Center(child: Text('$e')),
-        data: (r) => r.isEmpty ? const _Empty() : _Body(records: r),
+        error: (e, _) => StateView(
+          icon: Icons.error_outline_rounded,
+          title: 'Could not load progress',
+          message: 'Check your connection and try again.',
+          actionLabel: 'Retry',
+          onAction: () => ref.invalidate(historyProvider),
+        ),
+        data: (r) => r.isEmpty
+            ? const StateView(
+                icon: Icons.show_chart_rounded,
+                title: 'No progress yet',
+                message: 'Finish a workout to see your progress.',
+              )
+            : _Body(records: r),
       ),
     );
   }
-}
-
-class _Empty extends StatelessWidget {
-  const _Empty();
-  @override
-  Widget build(BuildContext context) => const Center(
-        child: Text('Finish a workout to see your progress',
-            style: TextStyle(color: _muted)),
-      );
 }
 
 class _Body extends ConsumerWidget {
@@ -98,91 +102,96 @@ class _Body extends ConsumerWidget {
     final prs = best.entries.toList()
       ..sort((a, b) => b.value.$1.compareTo(a.value.$1));
 
-    return ListView(
-      padding: const EdgeInsets.all(20),
-      children: [
-        const Text('Progress',
-            style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 16),
-        Row(children: [
-          _Stat('${records.length}', 'Workouts'),
-          const SizedBox(width: 10),
-          _Stat(volText, '${unit.label.toUpperCase()} lifted'),
-          const SizedBox(width: 10),
-          _Stat(timeText, 'Time'),
-        ]),
-        const SizedBox(height: 10),
-        _Box(
-          child: Row(children: [
-            const Icon(Icons.local_fire_department, color: _orange),
+    return RefreshIndicator(
+      color: _orange,
+      onRefresh: () async => ref.invalidate(historyProvider),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(20),
+        children: [
+          const Text('Progress',
+              style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 16),
+          Row(children: [
+            _Stat('${records.length}', 'Workouts'),
             const SizedBox(width: 10),
-            Text('$_streak day streak',
-                style: const TextStyle(
-                    fontSize: 16, fontWeight: FontWeight.w700)),
+            _Stat(volText, '${unit.label.toUpperCase()} lifted'),
+            const SizedBox(width: 10),
+            _Stat(timeText, 'Time'),
           ]),
-        ),
-        const SizedBox(height: 20),
-        const Text('Last 7 days (volume)',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 10),
-        _Box(
-          child: SizedBox(
-            height: 130,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                for (var i = 0; i < 7; i++)
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Container(
-                          height: maxV == 0 ? 4 : 4 + 90 * vols[i] / maxV,
-                          margin: const EdgeInsets.symmetric(horizontal: 6),
-                          decoration: BoxDecoration(
-                            color: vols[i] > 0
-                                ? _orange
-                                : _orange.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text('MTWTFSS'[days[i].weekday - 1],
-                            style:
-                                const TextStyle(color: _muted, fontSize: 12)),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 20),
-        _WeightChart(records: records),
-        const SizedBox(height: 20),
-        const Text('Personal records',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 10),
-        if (prs.isEmpty)
-          const Text('Log weights to see records',
-              style: TextStyle(color: _muted)),
-        for (final p in prs.take(8))
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: _Box(
-              child: Row(children: [
-                const Icon(Icons.emoji_events, color: _orange, size: 20),
-                const SizedBox(width: 10),
-                Expanded(child: Text(p.key)),
-                Text(
-                  '${unit.format(p.value.$1)} × ${p.value.$2}',
+          const SizedBox(height: 10),
+          _Box(
+            child: Row(children: [
+              const Icon(Icons.local_fire_department, color: _orange),
+              const SizedBox(width: 10),
+              Text('$_streak day streak',
                   style: const TextStyle(
-                      color: _orange, fontWeight: FontWeight.w700),
-                ),
-              ]),
+                      fontSize: 16, fontWeight: FontWeight.w700)),
+            ]),
+          ),
+          const SizedBox(height: 20),
+          const Text('Last 7 days (volume)',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 10),
+          _Box(
+            child: SizedBox(
+              height: 130,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  for (var i = 0; i < 7; i++)
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Container(
+                            height: maxV == 0 ? 4 : 4 + 90 * vols[i] / maxV,
+                            margin: const EdgeInsets.symmetric(horizontal: 6),
+                            decoration: BoxDecoration(
+                              color: vols[i] > 0
+                                  ? _orange
+                                  : _orange.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text('MTWTFSS'[days[i].weekday - 1],
+                              style: const TextStyle(
+                                  color: _muted, fontSize: 12)),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
-      ],
+          const SizedBox(height: 20),
+          _WeightChart(records: records),
+          const SizedBox(height: 20),
+          const Text('Personal records',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 10),
+          if (prs.isEmpty)
+            const Text('Log weights to see records',
+                style: TextStyle(color: _muted)),
+          for (final p in prs.take(8))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: _Box(
+                child: Row(children: [
+                  const Icon(Icons.emoji_events, color: _orange, size: 20),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(p.key)),
+                  Text(
+                    '${unit.format(p.value.$1)} × ${p.value.$2}',
+                    style: const TextStyle(
+                        color: _orange, fontWeight: FontWeight.w700),
+                  ),
+                ]),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -253,7 +262,7 @@ class _WeightChartState extends ConsumerState<_WeightChart> {
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: names.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
             itemBuilder: (_, i) {
               final on = names[i] == name;
               return ChoiceChip(
@@ -335,7 +344,9 @@ class _LinePainter extends CustomPainter {
           : pad + (size.width - 2 * pad) * i / (values.length - 1);
       final y = range == 0
           ? size.height / 2
-          : size.height - pad - (values[i] - minV) / range * (size.height - 2 * pad);
+          : size.height -
+              pad -
+              (values[i] - minV) / range * (size.height - 2 * pad);
       return Offset(x, y);
     }
 
@@ -370,6 +381,7 @@ class _LinePainter extends CustomPainter {
 class _Stat extends StatelessWidget {
   final String value, label;
   const _Stat(this.value, this.label);
+
   @override
   Widget build(BuildContext context) => Expanded(
         child: _Box(
@@ -389,6 +401,7 @@ class _Stat extends StatelessWidget {
 class _Box extends StatelessWidget {
   final Widget child;
   const _Box({required this.child});
+
   @override
   Widget build(BuildContext context) => Container(
         width: double.infinity,
