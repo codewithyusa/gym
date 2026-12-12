@@ -60,6 +60,7 @@ int _streak(List<WorkoutRecord> records) {
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
+
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
@@ -99,6 +100,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
 class _BottomNav extends StatelessWidget {
   const _BottomNav({required this.index, required this.onTap});
+
   final int index;
   final ValueChanged<int> onTap;
 
@@ -157,6 +159,7 @@ class _BottomNav extends StatelessWidget {
 
 class _HomeTab extends ConsumerWidget {
   const _HomeTab({required this.name, required this.onStart});
+
   final String name;
   final ValueChanged<PresetWorkout> onStart;
 
@@ -167,73 +170,79 @@ class _HomeTab extends ConsumerWidget {
     final isRest = program != null && planned == null;
     final heroPreset = planned ?? todayPreset();
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(_greeting(),
-                      style:
-                          const TextStyle(color: Colors.white54, fontSize: 14)),
-                  const SizedBox(height: 2),
-                  Text(
-                    _firstName(name),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 26,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.5,
+    return RefreshIndicator(
+      color: _orange,
+      onRefresh: () async => ref.invalidate(historyProvider),
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(_greeting(),
+                        style: const TextStyle(
+                            color: Colors.white54, fontSize: 14)),
+                    const SizedBox(height: 2),
+                    Text(
+                      _firstName(name),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 26,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.5,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: _surface,
-                border: Border.all(color: _line),
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: _surface,
+                  border: Border.all(color: _line),
+                ),
+                child: const Icon(Icons.notifications_none_rounded,
+                    color: Colors.white70, size: 22),
               ),
-              child: const Icon(Icons.notifications_none_rounded,
-                  color: Colors.white70, size: 22),
-            ),
-            const SizedBox(width: 10),
-            _Avatar(letter: _initial(name), size: 44),
-          ],
-        ),
-        const SizedBox(height: 22),
-        _HeroCard(preset: heroPreset, rest: isRest, onStart: onStart),
-        const SizedBox(height: 14),
-        _QuickStart(onStart: onStart),
-        const SizedBox(height: 22),
-        const _WeekStrip(),
-        const SizedBox(height: 22),
-        const _SummaryCard(),
-        const SizedBox(height: 28),
-        _SectionHeader(
-          'Programs',
-          onSeeAll: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const ProgramsScreen()),
+              const SizedBox(width: 10),
+              _Avatar(letter: _initial(name), size: 44),
+            ],
           ),
-        ),
-        const SizedBox(height: 14),
-        const SizedBox(
-          height: 190,
-          child: _Programs(),
-        ),
-      ],
+          const SizedBox(height: 22),
+          _HeroCard(preset: heroPreset, rest: isRest, onStart: onStart),
+          const SizedBox(height: 14),
+          _QuickStart(onStart: onStart),
+          const SizedBox(height: 22),
+          const _WeekStrip(),
+          const SizedBox(height: 22),
+          const _SummaryCard(),
+          const SizedBox(height: 28),
+          _SectionHeader(
+            'Programs',
+            onSeeAll: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const ProgramsScreen()),
+            ),
+          ),
+          const SizedBox(height: 14),
+          const SizedBox(
+            height: 190,
+            child: _Programs(),
+          ),
+        ],
+      ),
     );
   }
 }
 
 class _Avatar extends StatelessWidget {
   const _Avatar({required this.letter, required this.size});
+
   final String letter;
   final double size;
 
@@ -262,6 +271,7 @@ class _Avatar extends StatelessWidget {
 
 class _Photo extends StatelessWidget {
   const _Photo(this.path);
+
   final String path;
 
   @override
@@ -284,6 +294,7 @@ class _Photo extends StatelessWidget {
 
 class _SectionHeader extends StatelessWidget {
   const _SectionHeader(this.title, {this.onSeeAll});
+
   final String title;
   final VoidCallback? onSeeAll;
 
@@ -323,6 +334,7 @@ class _HeroCard extends StatelessWidget {
     required this.rest,
     required this.onStart,
   });
+
   final PresetWorkout preset;
   final bool rest;
   final ValueChanged<PresetWorkout> onStart;
@@ -456,6 +468,7 @@ class _DayCell extends StatelessWidget {
     required this.today,
     required this.done,
   });
+
   final String label;
   final int date;
   final bool today, done;
@@ -583,6 +596,7 @@ class _SummaryCard extends ConsumerWidget {
 
 class _StatRow extends StatelessWidget {
   const _StatRow(this.label, this.value);
+
   final String label, value;
 
   @override
@@ -610,6 +624,7 @@ class _StatRow extends StatelessWidget {
 
 class _Divider extends StatelessWidget {
   const _Divider();
+
   @override
   Widget build(BuildContext context) =>
       Container(height: 1, color: Colors.white.withValues(alpha: 0.06));
@@ -617,6 +632,7 @@ class _Divider extends StatelessWidget {
 
 class _RingPainter extends CustomPainter {
   const _RingPainter(this.progress);
+
   final double progress;
 
   @override
@@ -672,6 +688,7 @@ class _Programs extends StatelessWidget {
 
 class _ProgramCard extends StatelessWidget {
   const _ProgramCard(this.title, this.meta, this.image, {required this.onTap});
+
   final String title, meta, image;
   final VoidCallback onTap;
 
@@ -731,6 +748,7 @@ class _ProgramCard extends StatelessWidget {
 
 class _QuickStart extends StatelessWidget {
   const _QuickStart({required this.onStart});
+
   final ValueChanged<PresetWorkout> onStart;
 
   @override
