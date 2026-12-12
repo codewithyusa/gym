@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../shared/providers/user_data_sync.dart';
+import '../../../../shared/widgets/state_view.dart';
 import '../../data/classes_data.dart';
 import 'class_detail_screen.dart';
 
@@ -149,9 +150,10 @@ class _ClassesScreenState extends ConsumerState<ClassesScreen> {
           if (todays.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
-              child: Center(
-                child: Text('No classes this day',
-                    style: TextStyle(color: Colors.white54)),
+              child: StateView(
+                icon: Icons.event_busy_rounded,
+                title: 'No classes this day',
+                message: 'Pick another day to see the schedule.',
               ),
             )
           else
