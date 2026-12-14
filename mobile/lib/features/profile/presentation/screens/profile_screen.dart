@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../admin/presentation/providers/admin_provider.dart';
+import '../../../admin/presentation/screens/admin_screen.dart';
 import '../../../auth/presentation/providers/auth_controller.dart';
 import '../../../workouts/domain/entities/workout_record.dart';
 import '../../../workouts/presentation/providers/history_controller.dart';
@@ -82,6 +84,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     ref.invalidate(historyProvider);
     ref.invalidate(weeklyGoalProvider);
     ref.invalidate(membershipProvider);
+    ref.invalidate(adminStatsProvider);
   }
 
   Future<void> _confirmLogout() async {
@@ -118,6 +121,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final records =
         ref.watch(historyProvider).value ?? const <WorkoutRecord>[];
     final unit = ref.watch(weightUnitProvider);
+    final isAdmin = ref.watch(adminStatsProvider).value != null;
     final vol = unit.fromKg(records.fold(0.0, (s, r) => s + r.volumeKg));
     final volText = vol >= 1000
         ? '${(vol / 1000).toStringAsFixed(1)}k'
@@ -173,6 +177,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             Icons.person_outline_rounded, 'Edit profile', _openEditProfile),
         _MenuRow(Icons.card_membership_rounded, 'Membership',
             () => _open(const MembershipScreen())),
+        if (isAdmin)
+          _MenuRow(Icons.admin_panel_settings_rounded, 'Admin dashboard',
+              () => _open(const AdminScreen())),
         const SizedBox(height: 14),
         const _SectionLabel('GYM'),
         _MenuRow(Icons.qr_code_scanner_rounded, 'Check-in scanner',
