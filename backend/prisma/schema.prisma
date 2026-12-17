@@ -26,6 +26,7 @@ model User {
   userData       UserData[]
   posts          Post[]
   postLikes      PostLike[]
+  checkIns       CheckIn[]
 }
 
 model RefreshToken {
@@ -80,4 +81,14 @@ model PostLike {
   user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([postId, userId])
+}
+
+model CheckIn {
+  id        String   @id @default(uuid())
+  memberId  String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }
