@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../shared/providers/dio_provider.dart';
+
 const _orange = Color(0xFFFF6B00);
 
-class QrScannerScreen extends StatefulWidget {
+class QrScannerScreen extends ConsumerStatefulWidget {
   const QrScannerScreen({super.key});
 
   @override
-  State<QrScannerScreen> createState() => _QrScannerScreenState();
+  ConsumerState<QrScannerScreen> createState() => _QrScannerScreenState();
 }
 
-class _QrScannerScreenState extends State<QrScannerScreen> {
+class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
   final _controller = MobileScannerController();
   final _manual = TextEditingController();
   static final _idRe = RegExp(r'YG\d{6}');
@@ -54,13 +57,29 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
       return;
     }
     final id = match.group(0)!;
+    String label = id;
+    try {
+      final res = await ref
+          .read(dioProvider)
+          .post('/checkins', data: {'memberId': id});
+      final d = res.data['data'];
+      label = '${d['name']} ($id)';
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Not saved on server (unknown ID or offline)'),
+          ),
+        );
+      }
+    }
     final p = await SharedPreferences.getInstance();
     final list = p.getStringList('checkins') ?? [];
     list.insert(0, '$id|${DateTime.now().toIso8601String()}');
     await p.setStringList('checkins', list.take(30).toList());
     if (!mounted) return;
     setState(() {
-      _checkedIn = id;
+      _checkedIn = label;
       _log = list.take(30).toList();
     });
     await Future.delayed(const Duration(seconds: 3));
@@ -91,8 +110,9 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
               child: MobileScanner(
                 controller: _controller,
                 onDetect: (capture) {
-                  final v =
-                      capture.barcodes.isNotEmpty ? capture.barcodes.first.rawValue : null;
+                  final v = capture.barcodes.isNotEmpty
+                      ? capture.barcodes.first.rawValue
+                      : null;
                   if (v != null) _process(v);
                 },
               ),
@@ -111,14 +131,20 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                 children: [
                   const Icon(Icons.check_circle, color: _orange),
                   const SizedBox(width: 12),
-                  Text('Checked in: $_checkedIn',
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                  Expanded(
+                    child: Text(
+                      'Checked in: $_checkedIn',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
                 ],
               ),
             )
           else
-            const Text('Point the camera at a member QR code',
-                textAlign: TextAlign.center),
+            const Text(
+              'Point the camera at a member QR code',
+              textAlign: TextAlign.center,
+            ),
           const SizedBox(height: 20),
           Row(
             children: [
@@ -144,8 +170,10 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
             ],
           ),
           const SizedBox(height: 24),
-          const Text('Recent check-ins',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          const Text(
+            'Recent check-ins',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          ),
           const SizedBox(height: 8),
           if (_log.isEmpty)
             const Text('None yet')
