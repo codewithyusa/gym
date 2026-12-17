@@ -15,6 +15,13 @@ const syncedKeys = <String>[
   'member_id',
 ];
 
+/// Keys where the server decides: if the server has no value (for example an
+/// admin cancelled the plan), the local copy is removed instead of re-uploaded.
+const serverAuthoritativeKeys = <String>{
+  'membership_plan',
+  'membership_start',
+};
+
 final userDataSyncProvider =
     Provider((ref) => UserDataSync(ref.read(dioProvider)));
 
@@ -22,7 +29,8 @@ class UserDataSync {
   UserDataSync(this._dio);
   final Dio _dio;
 
-  /// Server wins when it has a value; otherwise local data is uploaded.
+  /// Server wins when it has a value. If it has none, local data is uploaded,
+  /// except for server-authoritative keys, which are removed locally.
   Future<void> pull() async {
     try {
       final res = await _dio.get('/sync');
@@ -35,6 +43,8 @@ class UserDataSync {
       for (final k in syncedKeys) {
         if (server.containsKey(k)) {
           await _writeLocal(p, k, server[k]);
+        } else if (serverAuthoritativeKeys.contains(k)) {
+          await p.remove(k);
         } else if (p.get(k) != null) {
           await push(k);
         }
