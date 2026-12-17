@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/admin_provider.dart';
+import 'admin_checkins_screen.dart';
 import 'admin_posts_screen.dart';
 
 const _orange = Color(0xFFFF6A00);
@@ -92,6 +93,19 @@ class AdminScreen extends ConsumerWidget {
               ),
               icon: const Icon(Icons.forum_rounded),
               label: const Text('Moderate posts'),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.white,
+                side: const BorderSide(color: _line),
+                padding: const EdgeInsets.symmetric(vertical: 16),
+              ),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const AdminCheckinsScreen()),
+              ),
+              icon: const Icon(Icons.qr_code_scanner_rounded),
+              label: const Text('Check-ins'),
             ),
           ],
         ),
