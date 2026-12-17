@@ -3,6 +3,11 @@ import { Role } from '@prisma/client';
 import { ApiError } from '../../utils/apiError';
 import * as service from './admin.service';
 
+const pageParams = (query: Record<string, unknown>) => ({
+  page: Math.max(1, Number(query.page) || 1),
+  limit: Math.min(50, Math.max(1, Number(query.limit) || 20)),
+});
+
 export const stats: RequestHandler = async (_req, res, next) => {
   try {
     res.json({ success: true, data: await service.getStats() });
@@ -14,8 +19,7 @@ export const stats: RequestHandler = async (_req, res, next) => {
 export const users: RequestHandler = async (req, res, next) => {
   try {
     const search = String(req.query.search ?? '').trim();
-    const page = Math.max(1, Number(req.query.page) || 1);
-    const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 20));
+    const { page, limit } = pageParams(req.query);
     res.json({ success: true, data: await service.listUsers(search, page, limit) });
   } catch (e) {
     next(e);
@@ -32,6 +36,33 @@ export const updateRole: RequestHandler = async (req, res, next) => {
       throw new ApiError(400, 'You cannot change your own role');
     }
     res.json({ success: true, data: await service.setRole(req.params.id, role) });
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const posts: RequestHandler = async (req, res, next) => {
+  try {
+    const { page, limit } = pageParams(req.query);
+    res.json({ success: true, data: await service.listPosts(page, limit) });
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const removePost: RequestHandler = async (req, res, next) => {
+  try {
+    await service.deletePost(req.params.id);
+    res.json({ success: true });
+  } catch (e) {
+    next(e);
+  }
+};
+
+export const checkins: RequestHandler = async (req, res, next) => {
+  try {
+    const { page, limit } = pageParams(req.query);
+    res.json({ success: true, data: await service.listCheckIns(page, limit) });
   } catch (e) {
     next(e);
   }
