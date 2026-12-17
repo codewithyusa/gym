@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -42,16 +43,19 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
     setState(() => _log = p.getStringList('checkins') ?? []);
   }
 
+  void _toast(String msg) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(msg), duration: const Duration(seconds: 6)),
+    );
+  }
+
   Future<void> _process(String raw) async {
     if (_locked) return;
     _locked = true;
     final match = _idRe.firstMatch(raw.toUpperCase());
     if (match == null) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Invalid QR code')),
-        );
-      }
+      _toast('Invalid QR code');
       await Future.delayed(const Duration(seconds: 2));
       _locked = false;
       return;
@@ -64,14 +68,10 @@ class _QrScannerScreenState extends ConsumerState<QrScannerScreen> {
           .post('/checkins', data: {'memberId': id});
       final d = res.data['data'];
       label = '${d['name']} ($id)';
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Not saved on server (unknown ID or offline)'),
-          ),
-        );
-      }
+    } on DioException catch (e) {
+      _toast('Server: ${e.response?.statusCode} ${e.response?.data ?? e.message}');
+    } catch (e) {
+      _toast('Error: $e');
     }
     final p = await SharedPreferences.getInstance();
     final list = p.getStringList('checkins') ?? [];
