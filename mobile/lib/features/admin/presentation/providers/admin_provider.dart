@@ -14,6 +14,19 @@ class AdminUser {
       );
 }
 
+class AdminPost {
+  AdminPost(this.id, this.content, this.author, this.likes);
+  final String id, content, author;
+  final int likes;
+
+  factory AdminPost.fromJson(Map<String, dynamic> j) => AdminPost(
+        j['id'] as String,
+        j['content'] as String,
+        (j['user']?['name'] ?? 'Unknown') as String,
+        (j['_count']?['likes'] ?? 0) as int,
+      );
+}
+
 /// Null when the user is not an admin (request fails with 403).
 final adminStatsProvider =
     FutureProvider.autoDispose<Map<String, dynamic>?>((ref) async {
@@ -36,8 +49,27 @@ final adminUsersProvider = FutureProvider.autoDispose
       .toList();
 });
 
+final adminPostsProvider =
+    FutureProvider.autoDispose<List<AdminPost>>((ref) async {
+  final res = await ref
+      .read(dioProvider)
+      .get('/admin/posts', queryParameters: {'limit': 50});
+  final items = res.data['data']['items'] as List;
+  return items
+      .map((e) => AdminPost.fromJson(Map<String, dynamic>.from(e as Map)))
+      .toList();
+});
+
 Future<void> setUserRole(WidgetRef ref, String id, String role) async {
-  await ref.read(dioProvider).patch('/admin/users/$id/role', data: {'role': role});
+  await ref
+      .read(dioProvider)
+      .patch('/admin/users/$id/role', data: {'role': role});
   ref.invalidate(adminUsersProvider);
+  ref.invalidate(adminStatsProvider);
+}
+
+Future<void> deleteAdminPost(WidgetRef ref, String id) async {
+  await ref.read(dioProvider).delete('/admin/posts/$id');
+  ref.invalidate(adminPostsProvider);
   ref.invalidate(adminStatsProvider);
 }
