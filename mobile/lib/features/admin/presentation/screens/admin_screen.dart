@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/admin_provider.dart';
+import 'admin_posts_screen.dart';
 
 const _orange = Color(0xFFFF6A00);
 const _surface = Color(0xFF141416);
@@ -78,6 +79,19 @@ class AdminScreen extends ConsumerWidget {
               ),
               icon: const Icon(Icons.people_alt_rounded),
               label: const Text('Manage users'),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: Colors.white,
+                side: const BorderSide(color: _line),
+                padding: const EdgeInsets.symmetric(vertical: 16),
+              ),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const AdminPostsScreen()),
+              ),
+              icon: const Icon(Icons.forum_rounded),
+              label: const Text('Moderate posts'),
             ),
           ],
         ),
@@ -166,8 +180,8 @@ class _AdminUsersScreenState extends ConsumerState<AdminUsersScreen> {
           ),
           Expanded(
             child: users.when(
-              loading: () =>
-                  const Center(child: CircularProgressIndicator(color: _orange)),
+              loading: () => const Center(
+                  child: CircularProgressIndicator(color: _orange)),
               error: (e, _) => const Center(
                   child: Text('Could not load users',
                       style: TextStyle(color: Colors.white54))),
