@@ -34,7 +34,7 @@ export const cancel: RequestHandler = async (req, res, next) => {
   try {
     const result = await prisma.userData.deleteMany({
       where: {
-        userId: req.params.id,
+        userId: req.params.id as string,
         key: { in: ['membership_plan', 'membership_start'] },
       },
     });
