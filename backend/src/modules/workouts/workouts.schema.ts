@@ -7,15 +7,15 @@ const setSchema = z.object({
 });
 
 const exerciseSchema = z.object({
-  name: z.string().min(1).max(100),
+  name: z.string().trim().min(1).max(100),
   sets: z.array(setSchema).max(100),
 });
 
 export const recordSchema = z.object({
-  id: z.string().min(1).max(100),
-  name: z.string().min(1).max(100),
+  id: z.string().trim().min(1).max(100),
+  name: z.string().trim().min(1).max(100),
   date: z.coerce.date(),
-  durationSeconds: z.number().int().min(0),
+  durationSeconds: z.number().int().min(0).max(24 * 60 * 60),
   exercises: z.array(exerciseSchema).max(100),
 });
 
