@@ -1,7 +1,7 @@
 import { createHash } from 'crypto';
 import { prisma } from '../../config/db';
 import { ApiError } from '../../utils/apiError';
-import { comparePassword, hashPassword } from '../../utils/hash';
+import { comparePassword, hashPassword, DUMMY_HASH } from '../../utils/hash';
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../../utils/jwt';
 
 type UserRow = { id: string; name: string; email: string; role: string };
@@ -41,9 +41,8 @@ export const register = async (name: string, email: string, password: string) =>
 
 export const login = async (email: string, password: string) => {
   const user = await prisma.user.findUnique({ where: { email } });
-  if (!user || !(await comparePassword(password, user.passwordHash))) {
-    throw new ApiError(401, 'Invalid email or password');
-  }
+  const ok = await comparePassword(password, user?.passwordHash ?? DUMMY_HASH);
+  if (!user || !ok) throw new ApiError(401, 'Invalid email or password');
   return { user: publicUser(user), ...(await issueTokens(user)) };
 };
 
