@@ -28,14 +28,15 @@ export const users: RequestHandler = async (req, res, next) => {
 
 export const updateRole: RequestHandler = async (req, res, next) => {
   try {
+    const id = req.params.id as string;
     const role = req.body?.role as Role;
     if (!['MEMBER', 'TRAINER', 'ADMIN'].includes(role)) {
       throw new ApiError(400, 'Invalid role');
     }
-    if (req.params.id === req.user!.id) {
+    if (id === req.user!.id) {
       throw new ApiError(400, 'You cannot change your own role');
     }
-    res.json({ success: true, data: await service.setRole(req.params.id, role) });
+    res.json({ success: true, data: await service.setRole(id, role) });
   } catch (e) {
     next(e);
   }
@@ -52,7 +53,7 @@ export const posts: RequestHandler = async (req, res, next) => {
 
 export const removePost: RequestHandler = async (req, res, next) => {
   try {
-    await service.deletePost(req.params.id);
+    await service.deletePost(req.params.id as string);
     res.json({ success: true });
   } catch (e) {
     next(e);
