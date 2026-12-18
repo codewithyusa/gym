@@ -1,9 +1,12 @@
+import { createHash } from 'crypto';
 import { prisma } from '../../config/db';
 import { ApiError } from '../../utils/apiError';
 import { comparePassword, hashPassword } from '../../utils/hash';
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../../utils/jwt';
 
 type UserRow = { id: string; name: string; email: string; role: string };
+
+const hashToken = (t: string) => createHash('sha256').update(t).digest('hex');
 
 const publicUser = (u: UserRow) => ({
   id: u.id,
@@ -18,7 +21,7 @@ const issueTokens = async (user: { id: string; role: string }) => {
   const refreshToken = signRefreshToken(payload);
   await prisma.refreshToken.create({
     data: {
-      token: refreshToken,
+      token: hashToken(refreshToken),
       userId: user.id,
       expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
     },
@@ -52,12 +55,10 @@ export const refresh = async (token: string) => {
     throw new ApiError(401, 'Invalid refresh token');
   }
 
-  const stored = await prisma.refreshToken.findUnique({ where: { token } });
-  if (!stored || stored.expiresAt < new Date()) {
-    throw new ApiError(401, 'Refresh token expired');
-  }
-
-  await prisma.refreshToken.delete({ where: { token } });
+  const { count } = await prisma.refreshToken.deleteMany({
+    where: { token: hashToken(token), expiresAt: { gt: new Date() } },
+  });
+  if (count !== 1) throw new ApiError(401, 'Invalid refresh token');
 
   const user = await prisma.user.findUnique({ where: { id: payload.sub } });
   if (!user) throw new ApiError(401, 'User not found');
@@ -65,7 +66,7 @@ export const refresh = async (token: string) => {
 };
 
 export const logout = async (token: string) => {
-  await prisma.refreshToken.deleteMany({ where: { token } });
+  await prisma.refreshToken.deleteMany({ where: { token: hashToken(token) } });
 };
 
 export const me = async (id: string) => {
