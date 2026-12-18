@@ -1,4 +1,6 @@
 import { asyncHandler } from '../../utils/asyncHandler';
+import { assertId } from '../../utils/ids';
+import { cleanText } from '../../utils/sanitize';
 import * as service from './community.service';
 
 export const list = asyncHandler(async (req, res) => {
@@ -6,8 +8,8 @@ export const list = asyncHandler(async (req, res) => {
 });
 
 export const create = asyncHandler(async (req, res) => {
-  const content =
-    typeof req.body?.content === 'string' ? req.body.content.trim() : '';
+  const raw = typeof req.body?.content === 'string' ? req.body.content : '';
+  const content = cleanText(raw.slice(0, 2000));
   if (content.length < 1 || content.length > 500) {
     res.status(400).json({ message: 'Post must be 1-500 characters' });
     return;
@@ -16,7 +18,7 @@ export const create = asyncHandler(async (req, res) => {
 });
 
 export const like = asyncHandler(async (req, res) => {
-  const out = await service.toggleLike(req.user!.id, String(req.params.id));
+  const out = await service.toggleLike(req.user!.id, assertId(req.params.id));
   if (!out) {
     res.status(404).json({ message: 'Post not found' });
     return;
@@ -25,5 +27,5 @@ export const like = asyncHandler(async (req, res) => {
 });
 
 export const remove = asyncHandler(async (req, res) => {
-  res.json(await service.remove(req.user!.id, String(req.params.id)));
+  res.json(await service.remove(req.user!.id, assertId(req.params.id)));
 });
