@@ -20,6 +20,7 @@
 ## Table of Contents
 
 - [Overview](#overview)
+- [Highlights](#-highlights)
 - [Feature Gallery](#feature-gallery)
 - [Features](#features)
 - [Screenshots](#screenshots)
@@ -37,6 +38,30 @@
 YUSAGYM gives members one app for their whole gym life: pick a training program, log every set, watch progress charts, book trainers and classes, track nutrition and show a QR card at the door. Staff get an admin panel to manage users, memberships and check-ins.
 
 The app is built with **Flutter** (clean architecture, Riverpod) and talks to its own **Node.js + Express + TypeScript** backend with a **PostgreSQL** database. Data is saved on the phone first and synced to the server, so it follows you to a new device.
+
+## ✨ Highlights
+
+- 📱 Mobile app built with Flutter, Riverpod and go_router (clean architecture)
+- 🛠️ Own backend built with Node.js, Express and TypeScript (REST API, JWT)
+- 🗄️ PostgreSQL database with Prisma 6
+- 🔐 Sign up and login with hashed passwords, short-lived access tokens and rotating refresh tokens
+- 🚀 Onboarding and a 3-step setup flow that recommends a training program
+- 📅 Training programs with a weekly schedule: Strength foundations, Hypertrophy split, Fat loss plan
+- 🏋️ Exercise library with search and muscle filters, plus a custom workout builder
+- ⏱️ Active workout screen: log kg and reps per set, 90 second rest timer, finish summary
+- 📈 Progress tab: stats, streak, 7-day volume chart, personal records and a chart per exercise
+- ⚖️ Units: switch between kg and lb everywhere, data is always stored in kg
+- 🔔 Local notifications: daily workout reminder, streak alert, weekly summary
+- 💳 Membership plans with a QR member card (demo payment with Telebirr, Chapa or card)
+- 📷 Staff check-in scanner: scan a member QR or type the member ID, saved on the server
+- 🧑‍🏫 Personal trainers with profiles and session booking
+- 🧘 Group classes with a weekly schedule and booking
+- 🍽️ Nutrition log with macros and Ethiopian foods (Kitfo, Injera, Firfir)
+- 💬 Community feed: post and like
+- 🛡️ Admin panel: dashboard stats, users and role change, check-ins, memberships, post moderation
+- 🔄 Data sync to the server, so your data follows you to a new phone
+- 🧱 Backend hardening: rate limiting, strict CORS, request validation, production secret checks
+- ✅ Automated tests with Vitest (30 passing)
 
 ## Feature Gallery
 
