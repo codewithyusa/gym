@@ -1,65 +1,75 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../../config/db', () => ({
-  prisma: {
-    userData: { findMany: vi.fn(), deleteMany: vi.fn() },
-  },
+const db = vi.hoisted(() => ({
+  userData: { findMany: vi.fn(), deleteMany: vi.fn() },
 }));
 
-import { prisma } from '../../config/db';
-import { list, cancel } from './admin.memberships';
+vi.mock('../../config/db', () => ({ prisma: db }));
 
-const db = prisma as any;
+import { cancel, list } from './admin.memberships';
+
+const ID = '11111111-1111-4111-8111-111111111111';
+const OTHER_ID = '22222222-2222-4222-8222-222222222222';
 
 const mockRes = () => {
   const res: any = {};
   res.json = vi.fn().mockReturnValue(res);
+  res.status = vi.fn().mockReturnValue(res);
   return res;
 };
 
-describe('admin memberships', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
+beforeEach(() => {
+  vi.resetAllMocks();
+});
 
+describe('admin memberships', () => {
   it('groups rows per user and returns only users with a plan', async () => {
     db.userData.findMany.mockResolvedValue([
       {
-        userId: 'u1',
+        userId: ID,
         key: 'membership_plan',
         value: 'monthly',
-        user: { id: 'u1', name: 'Yusuf', email: 'y@test.com' },
+        user: { id: ID, name: 'Yusuf', email: 'y@test.com' },
       },
       {
-        userId: 'u1',
+        userId: ID,
         key: 'membership_start',
-        value: '2026-12-17T00:00:00.000Z',
-        user: { id: 'u1', name: 'Yusuf', email: 'y@test.com' },
+        value: '2026-12-01',
+        user: { id: ID, name: 'Yusuf', email: 'y@test.com' },
       },
       {
-        userId: 'u1',
+        userId: ID,
         key: 'member_id',
-        value: 'YG374848',
-        user: { id: 'u1', name: 'Yusuf', email: 'y@test.com' },
+        value: 'YG123456',
+        user: { id: ID, name: 'Yusuf', email: 'y@test.com' },
       },
       {
-        userId: 'u2',
+        userId: OTHER_ID,
         key: 'member_id',
-        value: 'YG111111',
-        user: { id: 'u2', name: 'NoPlan', email: 'n@test.com' },
+        value: 'YG654321',
+        user: { id: OTHER_ID, name: 'Sara', email: 's@test.com' },
       },
     ]);
     const res = mockRes();
+    const next = vi.fn();
 
-    await (list as any)({}, res, vi.fn());
+    await (list as any)({}, res, next);
 
-    const items = res.json.mock.calls[0][0].data.items;
-    expect(items).toHaveLength(1);
-    expect(items[0]).toMatchObject({
-      userId: 'u1',
-      name: 'Yusuf',
-      plan: 'monthly',
-      memberId: 'YG374848',
+    expect(next).not.toHaveBeenCalled();
+    expect(res.json).toHaveBeenCalledWith({
+      success: true,
+      data: {
+        items: [
+          {
+            userId: ID,
+            name: 'Yusuf',
+            email: 'y@test.com',
+            plan: 'monthly',
+            start: '2026-12-01',
+            memberId: 'YG123456',
+          },
+        ],
+      },
     });
   });
 
@@ -68,13 +78,10 @@ describe('admin memberships', () => {
     const res = mockRes();
     const next = vi.fn();
 
-    await (cancel as any)({ params: { id: 'u1' } }, res, next);
+    await (cancel as any)({ params: { id: ID } }, res, next);
 
     expect(db.userData.deleteMany).toHaveBeenCalledWith({
-      where: {
-        userId: 'u1',
-        key: { in: ['membership_plan', 'membership_start'] },
-      },
+      where: { userId: ID, key: { in: ['membership_plan', 'membership_start'] } },
     });
     expect(res.json).toHaveBeenCalledWith({ success: true });
     expect(next).not.toHaveBeenCalled();
@@ -84,10 +91,21 @@ describe('admin memberships', () => {
     db.userData.deleteMany.mockResolvedValue({ count: 0 });
     const next = vi.fn();
 
-    await (cancel as any)({ params: { id: 'u9' } }, mockRes(), next);
+    await (cancel as any)({ params: { id: OTHER_ID } }, mockRes(), next);
 
     expect(next).toHaveBeenCalledWith(
-      expect.objectContaining({ message: 'No active membership' }),
+      expect.objectContaining({ message: 'No active membership', status: 404 }),
+    );
+  });
+
+  it('returns a 400 error for an invalid id', async () => {
+    const next = vi.fn();
+
+    await (cancel as any)({ params: { id: 'not-a-uuid' } }, mockRes(), next);
+
+    expect(db.userData.deleteMany).not.toHaveBeenCalled();
+    expect(next).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'Invalid id', status: 400 }),
     );
   });
 });
