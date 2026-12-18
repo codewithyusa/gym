@@ -8,6 +8,7 @@ import routes from './routes';
 import { notFound } from './middleware/notFound';
 import { errorHandler } from './middleware/errorHandler';
 import { apiLimiter, authLimiter } from './middleware/rateLimit';
+import { ApiError } from './utils/apiError';
 
 const app = express();
 const isProd = process.env.NODE_ENV === 'production';
@@ -28,12 +29,12 @@ app.use(
       if (!origin) return cb(null, true);
       if (!isProd && allowedOrigins.includes('*')) return cb(null, true);
       if (allowedOrigins.includes(origin)) return cb(null, true);
-      return cb(new Error('Not allowed by CORS'));
+      return cb(new ApiError(403, 'Origin not allowed'));
     },
     credentials: true,
   }),
 );
-app.use(express.json({ limit: '100kb' }));
+app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 app.use(morgan(isProd ? 'combined' : 'dev'));
 
