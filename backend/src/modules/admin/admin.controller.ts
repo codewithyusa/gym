@@ -1,6 +1,7 @@
 import { RequestHandler } from 'express';
 import { Role } from '@prisma/client';
 import { ApiError } from '../../utils/apiError';
+import { assertId } from '../../utils/ids';
 import * as service from './admin.service';
 
 const pageParams = (query: Record<string, unknown>) => ({
@@ -18,7 +19,7 @@ export const stats: RequestHandler = async (_req, res, next) => {
 
 export const users: RequestHandler = async (req, res, next) => {
   try {
-    const search = String(req.query.search ?? '').trim();
+    const search = String(req.query.search ?? '').trim().slice(0, 100);
     const { page, limit } = pageParams(req.query);
     res.json({ success: true, data: await service.listUsers(search, page, limit) });
   } catch (e) {
@@ -28,7 +29,7 @@ export const users: RequestHandler = async (req, res, next) => {
 
 export const updateRole: RequestHandler = async (req, res, next) => {
   try {
-    const id = req.params.id as string;
+    const id = assertId(req.params.id);
     const role = req.body?.role as Role;
     if (!['MEMBER', 'TRAINER', 'ADMIN'].includes(role)) {
       throw new ApiError(400, 'Invalid role');
@@ -53,7 +54,7 @@ export const posts: RequestHandler = async (req, res, next) => {
 
 export const removePost: RequestHandler = async (req, res, next) => {
   try {
-    await service.deletePost(req.params.id as string);
+    await service.deletePost(assertId(req.params.id));
     res.json({ success: true });
   } catch (e) {
     next(e);
